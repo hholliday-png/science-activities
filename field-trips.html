@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Field Trips · Unit 8</title>
+<style>
+/* ===== Earth Science kit: shared look for every game page (navy + gold house style, accessible type) ===== */
+:root{
+  --navy:#0A0B1C; --navy2:#121430; --panel:#18193a; --panel2:#22244d;
+  --gold:#F6B44C; --gold-bright:#FFD37E; --coral:#F0674F; --cyan:#63E0D4; --violet:#A98BF0;
+  --ink:#F4F2FA; --muted:#B4B1D3; --line:#3a3c6c; --good:#8FE07A;
+  --magma:#FF7A3D; --plate:#3FB8A8;
+  --display:Georgia,'Times New Roman',serif;
+  --body:'Atkinson Hyperlegible',Verdana,Tahoma,'Segoe UI',sans-serif;
+  --mono:'SF Mono',Consolas,Monaco,monospace;
+  --r-common:#9fb3c8; --r-rare:#63E0D4; --r-epic:#A98BF0; --r-legendary:#FFD37E;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:var(--navy);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+a{color:var(--gold-bright)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+#bg{position:fixed;inset:0;z-index:0;display:block}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 90% 55% at 50% 118%,rgba(255,110,40,.24),transparent 70%),radial-gradient(ellipse 70% 50% at 50% -5%,rgba(63,184,168,.16),transparent 70%)}
+#boom{position:fixed;inset:0;z-index:70;pointer-events:none;width:100%;height:100%}
+.wrap{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:0 16px 30px}
+
+/* header */
+.kitbar{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px 8px;max-width:1100px;margin:0 auto}
+.kitbar .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;text-decoration:none;overflow:hidden}
+.kitbar .brand svg{width:40px;height:40px;flex:none}
+.kitbar .k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kitbar .t{font-family:var(--display);font-size:21px;font-weight:700;color:var(--gold-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player{display:flex;align-items:center;gap:8px;background:rgba(24,25,58,.88);border:1.5px solid var(--line);border-radius:100px;padding:4px 14px 4px 5px;flex:none}
+.player .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:radial-gradient(circle at 35% 35%,#ffe7ad,#F6B44C 60%,#9a6512)}
+.player .lv{font-size:12px;color:var(--muted);line-height:1.1}
+.player .lv b{color:var(--gold-bright);font-size:14px}
+.xpbar{width:100px;height:8px;border-radius:100px;background:var(--panel2);overflow:hidden;margin-top:3px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--plate),var(--gold),var(--magma));transition:width .5s}
+.icon{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:rgba(24,25,58,.88);font-size:17px;flex:none;position:relative;display:grid;place-items:center;text-decoration:none}
+.icon.on{border-color:var(--cyan);background:rgba(99,224,212,.18)}
+.icon .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+
+/* building blocks */
+.panel{background:rgba(24,25,58,.88);border:1.5px solid var(--line);border-radius:20px;padding:16px 18px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:4px 12px;border-radius:100px;color:#1a1200;background:linear-gradient(135deg,var(--gold-bright),var(--gold));width:max-content}
+.tag.vi{background:linear-gradient(135deg,#cbb8ff,var(--violet));color:#160b33}
+.tag.co{background:linear-gradient(135deg,#ffb09f,var(--coral));color:#2a0700}
+.tag.cy{background:linear-gradient(135deg,#9af0f0,var(--cyan));color:#04231f}
+h1.title{font-family:var(--display);font-size:38px;line-height:1.1;color:#fff}
+h2.title{font-family:var(--display);font-size:28px;line-height:1.15;color:#fff}
+.sub{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:17px;padding:12px 20px;border-radius:14px;background:linear-gradient(135deg,var(--gold-bright),var(--gold));color:#1a1200;box-shadow:0 4px 18px rgba(246,180,76,.3);transition:transform .12s,filter .2s;text-decoration:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.ghost{background:rgba(24,25,58,.85);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+.btn.co{background:linear-gradient(135deg,#ffb09f,var(--coral));color:#2a0700}
+.btn.pl{background:linear-gradient(135deg,#8ff0e2,var(--plate));color:#04231f}
+.btn.vi{background:linear-gradient(135deg,#cbb8ff,var(--violet));color:#160b33}
+.btn.big{font-size:20px;padding:14px 26px}
+.btn:disabled{opacity:.4;cursor:default;transform:none;filter:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tbtn{font-size:15px;font-weight:700;padding:7px 12px;border-radius:100px;border:1.5px solid var(--line);background:rgba(24,25,58,.9)}
+.tbtn:hover{border-color:var(--cyan)}
+.tbtn.hint{border-color:var(--gold);color:var(--gold-bright)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:14px;text-align:left;background:rgba(24,25,58,.94);border:2.5px solid var(--line);border-radius:18px;padding:11px 16px;line-height:1.3;font-size:20px;transition:border-color .2s,transform .12s;min-height:58px;width:100%}
+.choice:hover{border-color:var(--gold);transform:translateY(-2px)}
+.choice .L{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:21px;color:#1a1200;background:linear-gradient(135deg,var(--gold-bright),var(--gold))}
+.choice.right{border-color:var(--good);background:rgba(143,224,122,.16)}
+.choice.wrong{border-color:var(--coral);background:rgba(240,103,79,.14)}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:14px;font-size:18px;display:none}
+.feedback.show{display:block;animation:pop .3s ease}
+.feedback.good{background:rgba(143,224,122,.14);border:2px solid var(--good)}
+.feedback.bad{background:rgba(240,103,79,.12);border:2px solid var(--coral)}
+.q{font-family:var(--display);font-size:25px;color:#fff;line-height:1.25;margin-bottom:12px}
+.mathbox{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;padding:12px 14px;border-radius:16px;border:2px solid var(--violet);background:rgba(24,25,58,.94);margin-bottom:12px}
+.mathbox .given div{display:flex;justify-content:space-between;gap:10px;font-size:17px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.mathbox .given b{color:var(--gold-bright)}
+.mathbox .formula{font-size:17px;font-weight:700;color:var(--cyan);background:rgba(99,224,212,.1);border:2px solid rgba(99,224,212,.45);border-radius:12px;padding:10px;text-align:center;align-self:start}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dmg{position:fixed;left:50%;top:30%;transform:translateX(-50%);font-family:var(--display);font-weight:700;font-size:44px;color:var(--gold-bright);text-shadow:0 0 20px rgba(255,122,61,.8);pointer-events:none;z-index:60;animation:dmg 1.1s ease forwards;white-space:nowrap}
+@keyframes dmg{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+body.quake .wrap{animation:quake .5s ease}
+@keyframes quake{20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-4px)}60%{transform:translate(-6px,2px)}80%{transform:translate(4px,-2px)}}
+
+/* cards */
+.tcard{width:150px;border-radius:16px;padding:10px;text-align:center;background:linear-gradient(160deg,#22244d,#121430);border:3px solid var(--r-common);display:flex;flex-direction:column;gap:4px;align-items:center}
+.tcard .ci{font-size:46px;line-height:1.1;margin:6px 0}
+.tcard .cn{font-family:var(--display);font-weight:700;font-size:17px;color:#fff;line-height:1.15}
+.tcard .cr{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.tcard .cf{font-size:13px;color:var(--muted);line-height:1.3}
+.tcard .cu{font-size:11px;color:var(--cyan)}
+.tcard.common{border-color:var(--r-common)} .tcard.common .cr{color:var(--r-common)}
+.tcard.rare{border-color:var(--r-rare);box-shadow:0 0 18px rgba(99,224,212,.25)} .tcard.rare .cr{color:var(--r-rare)}
+.tcard.epic{border-color:var(--r-epic);box-shadow:0 0 22px rgba(169,139,240,.35)} .tcard.epic .cr{color:var(--r-epic)}
+.tcard.legendary{border-color:var(--r-legendary);box-shadow:0 0 30px rgba(255,211,126,.5);background:linear-gradient(160deg,#4a3410,#121430)} .tcard.legendary .cr{color:var(--r-legendary)}
+.tcard.lockedc{filter:grayscale(1);opacity:.45}
+.tcard.lockedc .ci{filter:brightness(0)}
+.binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;justify-items:center}
+.reveal{display:grid;place-items:center;gap:14px;text-align:center}
+.reveal .tcard{width:220px;animation:flip .8s ease}
+.reveal .tcard .ci{font-size:70px}
+.reveal .tcard .cn{font-size:22px}
+.reveal .tcard .cf{font-size:15px}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.6)}60%{transform:rotateY(-10deg) scale(1.05)}100%{transform:none}}
+
+/* modal + toast */
+#modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(6,6,18,.82);backdrop-filter:blur(4px);padding:16px}
+#modal.show{display:flex}
+#modal .box{width:min(880px,100%);max-height:88vh;overflow-y:auto;background:var(--navy2);border:2px solid var(--line);border-radius:22px;padding:22px}
+#modal h2{font-family:var(--display);font-size:30px;color:#fff}
+.mtop{display:flex;justify-content:space-between;align-items:start;gap:12px}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:66;font-family:var(--display);font-weight:700;font-size:23px;color:#1a0800;background:linear-gradient(135deg,var(--gold-bright),var(--magma));padding:10px 24px;border-radius:100px;box-shadow:0 10px 40px rgba(255,122,61,.45);display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+#toast.show{display:block;animation:tpop .5s ease}
+#toast.bad{background:linear-gradient(135deg,#ffb09f,var(--coral))}
+#toast.cy{background:linear-gradient(135deg,#9af0f0,var(--plate))}
+@keyframes tpop{0%{transform:translateX(-50%) scale(.4);opacity:0}50%{transform:translateX(-50%) scale(1.1);opacity:1}100%{transform:translateX(-50%) scale(1)}}
+
+@media (max-width:640px){
+  body{font-size:18px}
+  .kitbar{padding:8px 10px 6px;gap:6px}
+  .kitbar .k,.kitbar .brand svg{display:none}
+  .kitbar .t{font-size:18px}
+  .player{padding:3px 10px 3px 3px;gap:6px}
+  .player .xpbar{width:56px}
+  .player .lv span{display:none}
+  .icon{width:36px;height:36px;font-size:15px}
+  h1.title{font-size:28px}
+  .q{font-size:21px}
+  .choice{font-size:18px;padding:10px 12px;min-height:52px}
+  .mathbox{grid-template-columns:1fr}
+  .tcard{width:140px}
+  .wrap{padding:0 8px 24px}
+  #toast{white-space:normal;text-align:center;font-size:18px;border-radius:18px;width:92vw;padding:10px 14px}
+}
+
+/* ===== flair kit ===== */
+#fxc{position:fixed;inset:0;z-index:75;pointer-events:none}
+.terra2{display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+.terra2 svg{width:72px;height:82px;flex:none;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.terra2.cheer svg{animation:tjump .6s ease 2}.terra2.worried svg{animation:twob .5s ease 2}.terra2.wow svg{animation:tjump .4s ease 1}
+@keyframes tjump{40%{transform:translateY(-16px) rotate(-6deg)}}
+@keyframes twob{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.terra2 .eye{transform-origin:center;transform-box:fill-box;animation:tblink 4s infinite}
+@keyframes tblink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.tb2{background:rgba(255,251,233,.97);color:#1a1530;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:17px;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.4);margin-bottom:34px;max-width:560px}
+.tb2 b{color:#a0430f}
+.tb2.pop{animation:pop .3s ease}
+.dnd-ghost{position:fixed;z-index:85;pointer-events:none;transform:translate(-50%,-50%) rotate(-4deg) scale(1.06);box-shadow:0 18px 40px rgba(0,0,0,.6);transition:opacity .1s}
+[data-drag]{touch-action:none;cursor:grab;user-select:none}
+[data-drag].lifting{opacity:.35}
+[data-drag].picked{outline:3px solid var(--cyan);outline-offset:3px;animation:pickp .8s ease-in-out infinite alternate}
+@keyframes pickp{to{transform:translateY(-4px)}}
+[data-drop].dropready{outline:3px dashed rgba(255,211,126,.7);outline-offset:4px}
+[data-drop].dropover{outline:3px solid var(--gold-bright);background:rgba(246,180,76,.18)!important;transform:scale(1.03)}
+.pulse{animation:pls 1.6s ease-in-out infinite}
+@keyframes pls{50%{box-shadow:0 0 0 10px rgba(240,103,79,0),0 0 30px rgba(240,103,79,.6);transform:scale(1.03)}}
+.metal{background:linear-gradient(160deg,#2b2e5a,#15173a 60%,#1d2048);border:2px solid #4a4d84;border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 40px rgba(0,0,0,.45);position:relative}
+.metal::before,.metal::after{content:"";position:absolute;top:10px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c9cce8,#5a5d8c);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.metal::before{left:10px}.metal::after{right:10px}
+@media (max-width:640px){.terra2 svg{width:46px;height:52px}.tb2{font-size:15px;margin-bottom:10px;padding:8px 12px}}
+
+/* ===== one-screen app layout (laptops + Chromebooks). Phones keep the stacked, scrolling layout. ===== */
+@media (min-width:900px){
+ body.app{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+ body.app .kitbar{flex:none;padding:6px 16px 4px;max-width:none;width:100%}
+ body.app .kitbar .brand svg{width:34px;height:34px}
+ body.app .kitbar .t{font-size:19px}
+ body.app .icon{width:36px;height:36px;font-size:15px}
+ body.app .wrap{flex:1;min-height:0;max-width:none;width:100%;padding:0 14px 10px;display:flex;flex-direction:column}
+ body.app .fitbox{flex:1;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center}
+ body.app .fitbox>.scene{flex:none}
+ body.app .q{font-size:20px;margin-bottom:8px}
+ body.app .choice{font-size:17px;min-height:44px;padding:7px 12px;gap:10px}
+ body.app .choice .L{width:32px;height:32px;font-size:18px;border-radius:9px}
+ body.app .choices{gap:7px}
+ body.app .mathbox{padding:8px 10px;gap:8px;margin-bottom:8px}
+ body.app .mathbox .given div{font-size:15px;padding:2px 0}
+ body.app .mathbox .formula{font-size:15px;padding:6px}
+ body.app .tb2{font-size:15px;padding:8px 12px;margin-bottom:24px}
+ body.app .terra2 svg{width:56px;height:64px}
+}
+@media (min-width:900px) and (max-height:640px){
+ body.app .kitbar .k{display:none}
+ body.app .q{font-size:18px}
+ body.app .choice{font-size:16px;min-height:40px;padding:5px 10px}
+}
+@media (min-width:900px) and (max-height:720px){ body.app .kitbar .k{display:none} body.app .btn{padding:8px 16px;font-size:17px} }
+
+.titlecard{max-width:820px;margin:20px auto;text-align:center;padding:26px;border-radius:28px;background:linear-gradient(160deg,rgba(63,154,224,.25),rgba(24,25,58,.92) 50%,rgba(255,122,61,.2));border:2px solid var(--gold);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.tc-art{font-size:84px;line-height:1;filter:drop-shadow(0 8px 20px rgba(63,154,224,.5));animation:bob 3s ease-in-out infinite}
+.tc-art span{font-size:60px;margin:0 6px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.titlecard h1{font-size:50px;margin-top:6px;background:linear-gradient(180deg,#FFE7AD,#F6B44C 60%,#FF7A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.titlecard .sub{font-size:19px;max-width:640px;margin:8px auto 0}
+.howto{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:left;margin-top:14px}
+.howto div{background:rgba(10,11,28,.6);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px}
+.howto span{display:block;font-size:28px}
+.casbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.stops{display:flex;gap:6px;flex-wrap:wrap}
+.stops span{height:44px;padding:0 12px;border-radius:14px;display:flex;align-items:center;gap:6px;font-size:15px;border:2px solid var(--line);background:rgba(24,25,58,.9);color:var(--muted);white-space:nowrap}
+.stops span i{font-style:normal;font-size:22px}
+.stops span.now{border-color:var(--gold-bright);color:#fff;box-shadow:0 0 0 4px rgba(246,180,76,.25),0 0 20px rgba(246,180,76,.4)}
+.stops span.done{border-color:var(--good);background:rgba(143,224,122,.16);color:#dfffd4}
+.clk{font-family:var(--display);font-size:22px;color:var(--gold-bright);background:rgba(24,25,58,.9);border:1.5px solid var(--line);border-radius:14px;padding:6px 14px;white-space:nowrap}
+.scene{position:relative;border-radius:22px;overflow:hidden;border:2px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#cc{width:100%;display:block;background:#0b1030;touch-action:none}
+.eterra{position:absolute;left:12px;bottom:12px;max-width:min(560px,80%);pointer-events:none}
+#zones{position:absolute;inset:0;pointer-events:none}
+.zone{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;min-width:120px;padding:8px 12px;border-radius:14px;border:2.5px dashed rgba(255,211,126,.85);background:rgba(10,11,28,.55);color:#FFE7AD;font-size:15px;font-weight:700;text-align:center;animation:zp 1.4s ease-in-out infinite alternate}
+.zone.ok{border-style:solid;border-color:var(--good);background:rgba(30,70,40,.85);color:#fff;animation:none}
+@keyframes zp{to{box-shadow:0 0 0 6px rgba(246,180,76,.18)}}
+.mission{margin-top:12px;padding:18px 20px}
+.mission h2{font-size:26px;margin:6px 0 8px}
+.mission .read{font-size:18px;line-height:1.5;margin-bottom:10px}
+.v{color:var(--gold-bright);font-weight:700;border-bottom:2px dotted var(--gold);cursor:pointer}
+.task{background:rgba(10,11,28,.55);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:8px}
+.task .tt{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);margin-bottom:8px}
+.labels{display:flex;flex-wrap:wrap;gap:8px}
+.lbl{padding:10px 14px;border-radius:14px;background:linear-gradient(180deg,#2b2d6e,#1d1f52);border:2px solid var(--gold);color:#fff;font-weight:700;font-size:16px;cursor:grab;user-select:none;touch-action:none}
+.lbl.placed{display:none}
+.slide{width:100%;height:34px;accent-color:#F6B44C}
+.steps4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.steps4 div{padding:6px 4px;border-radius:12px;border:1.5px solid var(--line);text-align:center;font-size:13px;color:var(--muted)}
+.steps4 div b{display:block;font-size:22px}
+.steps4 div.on{border-color:var(--good);background:rgba(143,224,122,.16);color:#fff}
+.bins2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.bin2{min-height:88px;border-radius:16px;border:2px dashed var(--line);background:rgba(24,25,58,.7);color:#fff;padding:8px;text-align:center;font-size:15px}
+.bin2 b{display:block;font-size:17px}.bin2 .got{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:4px;font-size:24px}
+.tokens{display:flex;gap:8px;justify-content:center}
+.tok{width:64px;height:64px;border-radius:16px;font-size:34px;display:grid;place-items:center;background:linear-gradient(180deg,#2b2d6e,#1d1f52);border:2px solid var(--gold);cursor:grab;user-select:none;touch-action:none}
+.tok.placed{display:none}
+.order{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.order button{padding:10px;border-radius:14px;border:2px solid var(--line);background:rgba(24,25,58,.9);color:#fff;font-size:17px;font-weight:700}
+.order button.done{border-color:var(--good);background:rgba(143,224,122,.2)}
+.order button .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--good);color:#0a0b1c;margin-right:6px;font-size:14px}
+.seq{display:flex;flex-direction:column;gap:8px}
+.seq .btn{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.nextrow{display:flex;justify-content:flex-end;margin-top:10px}
+.qcount{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.badge{text-align:center;padding:8px}
+.badge .bi{font-size:90px;line-height:1;filter:drop-shadow(0 8px 24px rgba(246,180,76,.6));animation:bob 2.6s ease-in-out infinite}
+.badge h2{font-size:30px}
+.recap{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;text-align:left;font-size:14.5px}
+.recap div{background:rgba(10,11,28,.55);border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}
+@media (max-width:899px){.howto{grid-template-columns:1fr 1fr}.titlecard h1{font-size:38px}.stops span b{display:none}.zone{min-width:0;font-size:12px;padding:4px 6px}.eterra{position:static;max-width:none;margin-top:8px}}
+@media (min-width:900px){
+ #cas{flex:1;min-height:0;display:flex;gap:12px}
+ #cas[style*="none"]{display:none!important}
+ .cleft{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column}
+ .casbar{flex:none;margin-bottom:6px}
+ .stops span{height:38px;font-size:14px;padding:0 10px}
+ .clk{font-size:19px;padding:4px 12px}
+ .mission{margin:0;width:420px;flex:none;overflow-y:auto;overflow-x:hidden;padding:14px 16px}
+ .mission h2{font-size:23px;margin:4px 0 6px}
+ .mission .read{font-size:16.5px;line-height:1.42;margin-bottom:6px}
+ .task{padding:10px 12px;margin-top:6px}
+ #intro.titlecard{margin:auto;padding:18px 24px;max-height:100%;overflow:auto}
+ .tb2{font-size:15px}
+}
+@media (min-width:900px) and (max-width:1250px){.mission{width:370px}.stops span b{display:none}}
+@media (min-width:900px) and (max-height:700px){#intro .tc-art{font-size:48px}#intro .tc-art span{font-size:34px}#intro h1{font-size:34px}#intro .howto div{font-size:14px;padding:6px 10px}#intro .howto span{font-size:22px}
+ .mission .read{font-size:15.5px}.badge .bi{font-size:60px}.terra2 svg{width:46px;height:52px}.tb2{font-size:14px;padding:6px 10px}}
+
+#mp.done .mathbox,#mp.done #hint,#mp.done .choice.wrong{display:none}
+#mp .feedback .nextrow{margin-top:6px}
+@media (min-width:900px){#mp .q{margin:4px 0 8px}#mp .order button{padding:7px;font-size:15.5px}#mp .order{gap:6px;margin-top:6px}}
+
+.task.snapped>.tt:first-child,.task.snapped>.slide,.task.snapped>.row{display:none}
+.task.snapped #safe .tt{margin-top:0!important}
+@media (min-width:900px) and (max-width:1250px){#mp .choice{font-size:15px;min-height:38px;padding:5px 10px}#mp .read{font-size:15px}#mp h2{font-size:21px}}
+
+.pickhead{display:flex;align-items:center;gap:18px;max-width:1100px;margin:10px auto 14px}
+.pickhead .tc-art{font-size:70px}
+.pickhead h1{font-size:44px;background:linear-gradient(180deg,#FFE7AD,#F6B44C 60%,#FF7A3D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pickhead .sub{font-size:18px;margin-top:2px}
+.plist{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:1300px;margin:0 auto}
+.pcard{display:flex;flex-direction:column;gap:6px;text-align:left;padding:16px;border-radius:22px;border:2px solid color-mix(in srgb,var(--pc) 70%,#fff 0%);background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 35%,transparent),rgba(24,25,58,.94) 70%);color:#fff;text-decoration:none;cursor:pointer;font:inherit;box-shadow:0 12px 30px rgba(0,0,0,.4);transition:transform .15s}
+.pcard:hover,.pcard:focus-visible{transform:translateY(-4px);box-shadow:0 0 0 4px rgba(246,180,76,.35),0 16px 36px rgba(0,0,0,.5)}
+.pcard .pi{font-size:46px;line-height:1}.pcard b{font-family:var(--display);font-size:23px}.pcard small{font-size:15px;color:#e6e8ff;flex:1}
+.pcard .pgo{font-weight:800;color:var(--gold-bright);font-size:16px}
+.pterra{max-width:1100px;margin:14px auto 0;display:flex;justify-content:center}
+.stops .tbtn{height:38px;white-space:nowrap}
+.tok.wide{width:auto;min-width:78px;height:auto;padding:6px 10px;display:flex;flex-direction:column;align-items:center;gap:0}
+.tok.wide span{font-size:28px;line-height:1.1}.tok.wide small{font-size:12.5px;font-weight:700;color:#fff}
+.tokens{flex-wrap:wrap}
+.bins2.n4{grid-template-columns:1fr 1fr}
+.bins2 .bin2{min-height:74px}
+.zone.pickz{font:inherit;font-weight:800;cursor:pointer;color:#0a0b1c;background:rgba(246,180,76,.92);border-color:#fff}
+.zone.pickz.no{opacity:.35}
+@media (max-width:899px){.plist{grid-template-columns:1fr 1fr}.pickhead .tc-art{font-size:46px}.pickhead h1{font-size:32px}}
+@media (min-width:900px){#pick{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center}
+ #ft{flex:1;min-height:0;display:flex;gap:12px}#ft[style*="none"]{display:none!important}#pick[style*="none"]{display:none!important}}
+@media (min-width:900px) and (max-width:1250px){.plist{grid-template-columns:repeat(3,1fr)}.pcard{padding:12px}.pcard .pi{font-size:34px}.pcard b{font-size:19px}.pcard small{font-size:13.5px}}
+@media (min-width:900px) and (max-height:700px){.pickhead{margin:4px auto 8px}.pickhead .tc-art{font-size:44px}.pickhead h1{font-size:32px}.pcard .pi{font-size:32px}.pterra{display:none}}
+#mp.done .mathbox,#mp.done #hint,#mp.done .choice.wrong{display:none}
+
+#fterra.eterra{max-width:min(470px,46%)}#fterra .tb2{font-size:14px;padding:7px 11px}@media (max-width:899px){#fterra.eterra{max-width:none}}
+
+.tokens:not(:has(.tok:not(.placed))){display:none}
+@media (min-width:900px){#mp .bins2 .bin2{min-height:0;padding:6px 8px;font-size:13px}#mp .bin2 b{font-size:15px}#mp .bin2 .got{font-size:20px;margin-top:2px}#mp .tok.wide{padding:4px 8px}#mp .tok.wide span{font-size:24px}#mp .tokens{gap:6px}}
+@media (min-width:900px) and (max-width:1250px){
+ #mp{width:390px;padding:12px 14px}#mp .read{font-size:14.5px;line-height:1.36}#mp h2{font-size:19px;margin:2px 0 4px}#mp .q{font-size:16px;margin:2px 0 6px}
+ #mp .mathbox{padding:6px 8px;margin-bottom:6px}#mp .mathbox .given div{font-size:13.5px}#mp .mathbox .formula{font-size:13.5px;padding:4px}
+ #mp .choice{min-height:36px;padding:4px 10px;font-size:14.5px}#mp .choice .L{width:28px;height:28px;font-size:15px}#mp .feedback{font-size:14px;padding:7px 10px}
+ #mp .tag{font-size:10.5px}#mp .task{padding:8px 10px}#mp .steps4 div{font-size:12px;padding:4px 2px}#mp .steps4 div b{font-size:18px}
+}
+
+.pcard .sil{width:100%;height:84px;display:block}.pcard .sil path{fill:color-mix(in srgb,var(--pc) 75%,#fff 10%);stroke:#fff;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+@media (min-width:900px) and (max-height:700px){.pcard .sil{height:60px}}
+
+</style></head><body>
+<div class="wrap">
+ <section id="pick">
+  <div class="pickhead"><div class="tc-art">🗺️</div><div><h1 class="title">Field Trips</h1><p class="sub">Every place has a plate story! Visit 4 places, then solve the <b>Plate Detective</b> case.</p></div></div>
+  <div id="plist" class="plist"></div>
+  <div class="pterra"><div id="pterra" class="terra2"></div></div>
+ </section>
+ <section id="ft" style="display:none">
+  <div class="cleft">
+   <div class="casbar"><div id="stops" class="stops"></div><div class="clk">⭐ <b id="starN">0</b>/<span id="starMax">8</span></div></div>
+   <div class="fitbox" id="fbox"><div class="scene" id="scene"><canvas id="fc" width="1200" height="600" aria-label="Field trip scene"></canvas><div id="zones"></div><div id="fterra" class="eterra"></div></div></div>
+  </div>
+  <div class="metal mission" id="mp"></div>
+ </section>
+</div>
+
+<script>
+/* ===== Earth Science kit (shared JS). One-off play: NOTHING is saved or sent anywhere.
+   XP, cards and settings live only in this open tab and disappear when it closes. ===== */
+const $=s=>document.querySelector(s);
+const S={xp:0,cards:{},read:false};
+const RANKS=[["Rookie Rock Hound","🪨",0],["Pebble Pro","🔹",40],["Fossil Finder","🦴",100],["Magma Master","🔥",180],["Plate Pilot","🧭",280],["Quake Captain","⚡",400],["Planetary Scientist","🌍",550]];
+function rankIdx(x=S.xp){let r=0;RANKS.forEach((k,i)=>{if(x>=k[2])r=i});return r}
+
+/* header */
+function kitHeader(kicker,title,home){
+ const h=document.createElement("header");h.className="kitbar";
+ h.innerHTML=`<a class="brand" href="${home||"index.html"}" aria-label="Back to the unit page"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="gE" cx=".38" cy=".35" r=".7"><stop offset="0" stop-color="#7ff0e2"/><stop offset=".6" stop-color="#2a8f84"/><stop offset="1" stop-color="#13403b"/></radialGradient></defs><circle cx="22" cy="22" r="19" fill="url(#gE)" stroke="#3FB8A8" stroke-width="2"/><path d="M6 17 L14 20 L18 15 L25 21 L30 18 L38 23" fill="none" stroke="#FF7A3D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 30 L17 27 L22 31 L29 27 L35 30" fill="none" stroke="#FFD37E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div style="min-width:0"><div class="k">${kicker}</div><div class="t">${title}</div></div></a>
+  <div class="player" title="Your rank this session"><span class="av" id="pAv">🪨</span><div class="lv"><b id="pLv">Lv 1</b> <span id="pRk">Rookie</span><div class="xpbar"><i id="pXp" style="width:0%"></i></div></div></div>
+  <button class="icon" id="readBtn" aria-label="Read to me">🗣️</button>
+  <button class="icon" id="binderBtn" aria-label="Cards">🃏<span class="badge" id="cardBadge" style="display:none">0</span></button>
+  <button class="icon" id="snd" aria-label="Mute sound">🔊</button>`;
+ document.body.insertBefore(h,document.body.firstChild.nextSibling);
+ $("#readBtn").onclick=()=>{S.read=!S.read;$("#readBtn").classList.toggle("on",S.read);hush();toast(S.read?"🗣️ Read to me: ON":"Read to me: OFF","cy");if(S.read)speak("I will read everything out loud for you.")};
+ $("#snd").onclick=()=>{sound=!sound;$("#snd").textContent=sound?"🔊":"🔇"};
+ $("#binderBtn").onclick=binder;paintPlayer()}
+function paintPlayer(){const r=rankIdx();const lo=RANKS[r][2],hi=r<RANKS.length-1?RANKS[r+1][2]:lo+1;
+ $("#pAv").textContent=RANKS[r][1];$("#pLv").textContent="Lv "+(r+1);$("#pRk").textContent=RANKS[r][0];
+ $("#pXp").style.width=(r<RANKS.length-1?Math.min(100,(S.xp-lo)/(hi-lo)*100):100)+"%";
+ const n=Object.keys(S.cards).length;const b=$("#cardBadge");b.textContent=n;b.style.display=n?"grid":"none"}
+function addXP(n){if(n<=0)return;const before=rankIdx();S.xp+=n;paintPlayer();floatText("+"+n+" XP","#8ff0e2","42%");
+ const after=rankIdx();if(after>before)setTimeout(()=>{toast("🏅 Rank up! "+RANKS[after][1]+" "+RANKS[after][0]);confetti();sfx.win()},700)}
+
+/* sound + speech */
+let AC,sound=true;
+function tone(f,d=.12,type="sine",w=0,v=.1){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime+w);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+w+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+w);o.stop(AC.currentTime+w+d+.02)}catch(e){}}
+const sfx={good:()=>{tone(660,.1);tone(990,.16,"sine",.08)},bad:()=>{tone(220,.18,"sawtooth",0,.05);tone(150,.3,"sawtooth",.12,.05)},pop:()=>tone(520,.05,"triangle",0,.035),
+ win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.22,"triangle",i*.1)),card:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.18,"sine",i*.08,.08)),
+ hit:()=>{tone(90,.25,"sawtooth",0,.12);tone(1200,.08,"square",0,.04)},rumble:()=>{tone(55,.6,"sawtooth",0,.1);tone(70,.5,"triangle",.05,.12)},
+ build:()=>{tone(300,.06,"square",0,.05);tone(450,.08,"square",.06,.05)},click:()=>tone(900,.03,"square",0,.03),
+ splash:()=>{for(let i=0;i<6;i++)tone(200+Math.random()*600,.12,"sine",i*.04,.04)},unlock:()=>[400,600,800].forEach((f,i)=>tone(f,.1,"triangle",i*.07,.08))};
+const plain=h=>{const d=document.createElement("div");d.innerHTML=h;return d.textContent.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,"").trim()};
+function speak(h,force){if(!(S.read||force))return;try{const u=new SpeechSynthesisUtterance(plain(h));u.rate=.92;u.lang="en-US";speechSynthesis.speak(u)}catch(e){}}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+
+/* fx */
+function toast(t,kind){const el=$("#toast");el.textContent=t;el.className="";void el.offsetWidth;el.className="show"+(kind?" "+kind:"");clearTimeout(el._t);el._t=setTimeout(()=>el.className="",1800)}
+function floatText(t,c,top){const f=document.createElement("div");f.className="dmg";f.style.color=c||"";f.style.fontSize="34px";if(top)f.style.top=top;f.textContent=t;document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+function bigText(t,c){const f=document.createElement("div");f.className="dmg";f.style.color=c||"";f.textContent=t;document.body.appendChild(f);setTimeout(()=>f.remove(),1100)}
+function quake(){document.body.classList.remove("quake");void document.body.offsetWidth;document.body.classList.add("quake");setTimeout(()=>document.body.classList.remove("quake"),600)}
+const boom=document.createElement("canvas");boom.id="boom";const bx=boom.getContext("2d");let parts=[];
+function confetti(){if(!boom.isConnected)document.body.appendChild(boom);const W=boom.width=innerWidth,H=boom.height=innerHeight;const cols=["#FFD37E","#F6B44C","#3FB8A8","#63E0D4","#FF7A3D","#A98BF0"];const first=!parts.length;
+ for(let i=0;i<140;i++)parts.push({x:W/2+(Math.random()-.5)*200,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,s:5+Math.random()*6,c:cols[i%6],r:Math.random()*6,life:130});
+ if(first)requestAnimationFrame(stepC)}
+function stepC(){bx.clearRect(0,0,boom.width,boom.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.vx*=.99;p.r+=.1;p.life--;bx.save();bx.translate(p.x,p.y);bx.rotate(p.r);bx.fillStyle=p.c;bx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);bx.restore()});parts=parts.filter(p=>p.life>0&&p.y<boom.height+20);if(parts.length)requestAnimationFrame(stepC);else bx.clearRect(0,0,boom.width,boom.height)}
+(function(){const cv=document.createElement("canvas");cv.id="bg";document.body.prepend(cv);const g=document.createElement("div");g.className="glow";cv.after(g);
+ const t=document.createElement("div");t.id="toast";document.body.appendChild(t);
+ const m=document.createElement("div");m.id="modal";m.setAttribute("role","dialog");m.innerHTML='<div class="box" id="mbox"></div>';document.body.appendChild(m);
+ m.addEventListener("click",e=>{if(e.target.id==="modal"&&!$("#cardOk"))closeModal()});
+ const x=cv.getContext("2d");let W,H,em=[],cr=[];
+ const rs=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight;cr=[];for(let k=0;k<4;k++){const pts=[];let px=-20,py=Math.random()*H;while(px<W+20){pts.push([px,py]);px+=40+Math.random()*60;py+=(Math.random()-.5)*60}cr.push(pts)}};
+ rs();addEventListener("resize",rs);
+ for(let i=0;i<40;i++)em.push({x:Math.random(),y:Math.random(),v:.0003+Math.random()*.0006,r:.6+Math.random()*1.8,a:Math.random()*6});
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ (function f(){x.clearRect(0,0,W,H);x.lineWidth=1.2;x.strokeStyle="rgba(63,184,168,.08)";cr.forEach(p=>{x.beginPath();p.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()});
+  em.forEach(e=>{e.y-=e.v;e.a+=.02;if(e.y<-.02){e.y=1.02;e.x=Math.random()}x.fillStyle=`rgba(255,${120+Math.round(60*Math.sin(e.a))},60,${.25+.25*Math.sin(e.a)})`;x.beginPath();x.arc(e.x*W,e.y*H,e.r,0,7);x.fill()});
+  if(!reduce)requestAnimationFrame(f)})()})();
+
+/* modal + cards */
+function openModal(h){$("#mbox").innerHTML=h;$("#modal").classList.add("show")}
+function closeModal(){$("#modal").classList.remove("show")}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#cardOk"))closeModal();if(e.key==="Enter"&&$("#cardOk")){e.preventDefault();$("#cardOk").click()}});
+let cardQ=[],cardOpen=false;
+function cardHTML(c,locked){return `<div class="tcard ${c.r} ${locked?"lockedc":""}"><div class="cr">${c.r}</div><div class="ci">${c.i}</div><div class="cn">${locked?"???":c.n}</div><div class="cf">${locked?(c.how||"Keep playing to unlock"):c.f}</div></div>`}
+const modalBusy=()=>$("#modal").classList.contains("show");
+function whenFree(fn){modalBusy()?setTimeout(()=>whenFree(fn),250):fn()}
+function unlockCard(id){const c=CARDS[id];if(!c||S.cards[id])return false;S.cards[id]=1;paintPlayer();cardQ.push(id);if(!cardOpen){cardOpen=true;whenFree(nextCard)}return true}
+function nextCard(){const id=cardQ.shift();if(!id){cardOpen=false;return}cardOpen=true;const c=CARDS[id];sfx.card();if(c.r!=="common")confetti();
+ openModal(`<div class="reveal"><div class="tag cy">🃏 New card!</div>${cardHTML(c)}<button class="btn big" id="cardOk">Awesome!</button></div>`);
+ speak("New card! "+c.n+". "+c.f);$("#cardOk").onclick=()=>{closeModal();setTimeout(()=>whenFree(nextCard),150)};$("#cardOk").focus()}
+function binder(){const ids=Object.keys(CARDS);const got=ids.filter(i=>S.cards[i]).length;
+ openModal(`<div class="mtop"><div><h2>🃏 Cards</h2><p class="sub">${got} of ${ids.length} collected this time. Cards reset when you close the page.</p></div><button class="icon" id="mx" aria-label="Close">✕</button></div><div class="binder" style="margin-top:12px">${ids.map(i=>cardHTML(CARDS[i],!S.cards[i])).join("")}</div>`);
+ $("#mx").onclick=closeModal}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const LET="ABCDE";
+/* fit a canvas inside its box (keeps the aspect ratio) on laptops; full width on phones */
+const APPMQ=matchMedia("(min-width:900px)");
+function fitCanvas(cv,box){const ar=cv.width/cv.height;const f=()=>{if(!APPMQ.matches){cv.style.width="100%";cv.style.height="auto";return}const w=box.clientWidth-4,h=box.clientHeight-4;if(!w||!h)return;let cw=w,ch=w/ar;if(ch>h){ch=h;cw=h*ar}cv.style.width=Math.floor(cw)+"px";cv.style.height=Math.floor(ch)+"px"};
+ try{new ResizeObserver(f).observe(box)}catch(e){}addEventListener("resize",f);APPMQ.addEventListener&&APPMQ.addEventListener("change",f);f();return f}
+document.body.classList.add("app");
+
+/* ===== Flair kit: animated Terra, screen-space particles, drag-and-drop (shared by every page) ===== */
+const TERRA_SVG=`<svg viewBox="0 0 44 50" aria-hidden="true"><defs><radialGradient id="tg" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#9af5ea"/><stop offset=".6" stop-color="#2fa898"/><stop offset="1" stop-color="#145248"/></radialGradient></defs>
+ <circle cx="22" cy="28" r="18" fill="url(#tg)" stroke="#3FB8A8" stroke-width="2"/>
+ <path d="M8 24 Q12 18 18 21 Q16 27 10 28Z M28 34 Q34 30 37 36 Q32 42 27 39Z" fill="#5fb06a" opacity=".85"/>
+ <path d="M5 16 Q22 -2 39 16 L41 19 L3 19Z" fill="#F6B44C" stroke="#9a6512" stroke-width="1.5"/><rect x="19" y="5" width="6" height="5" rx="1" fill="#FFD37E"/>
+ <ellipse class="eye" cx="16" cy="26" rx="2.4" ry="3" fill="#0A0B1C"/><ellipse class="eye" cx="28" cy="26" rx="2.4" ry="3" fill="#0A0B1C"/>
+ <circle cx="12" cy="31" r="2.2" fill="#ff9a8a" opacity=".6"/><circle cx="32" cy="31" r="2.2" fill="#ff9a8a" opacity=".6"/>
+ <path class="tmouth" d="M14 30 Q22 38 30 30" stroke="#0A0B1C" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
+const T_MOUTH={happy:"M14 30 Q22 38 30 30",cheer:"M13 28 Q22 42 31 28 Z",worried:"M15 34 Q22 28 29 34",wow:"M22 33 m-4 0 a4 5 0 1 0 8 0 a4 5 0 1 0 -8 0"};
+/* mount a Terra (character + speech bubble) into a container; returns say(text,mood) */
+function mountTerra(el,extra){const base=el.className.replace(/\bterra2\b/,"").trim();el.className=base+" terra2";el.innerHTML=TERRA_SVG+`<div class="tb2">${extra||""}</div>`;
+ return function say(text,mood="happy",talk=true){el.className=base+" terra2 "+mood;const m=el.querySelector(".tmouth");m.setAttribute("d",T_MOUTH[mood]||T_MOUTH.happy);m.setAttribute("fill",mood==="cheer"||mood==="wow"?"#2a0a00":"none");
+  const b=el.querySelector(".tb2");b.innerHTML=text;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");if(talk)speak(text)}}
+
+/* screen-space particles (for bursts on buttons, cards, locks) */
+const FXC=document.createElement("canvas");FXC.id="fxc";const FX=FXC.getContext("2d");let FXP=[],fxOn=false;
+function fxSize(){FXC.width=innerWidth;FXC.height=innerHeight}addEventListener("resize",fxSize);
+function fxEmit(o){if(!FXC.isConnected){document.body.appendChild(FXC);fxSize()}FXP.push(Object.assign({vx:0,vy:0,life:50,size:4,color:"#FFD37E",g:.15,drag:.98,glow:false,shape:"c",grow:0},o,{max:o.life||50}));if(!fxOn){fxOn=true;requestAnimationFrame(fxLoop)}}
+function fxBurst(x,y,n,o={}){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(o.speed||6)*(.35+Math.random());fxEmit(Object.assign({},o,{x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-(o.up||2),life:(o.life||45)*(.6+Math.random()*.6),color:Array.isArray(o.colors)?o.colors[i%o.colors.length]:(o.color||"#FFD37E")}))}}
+function fxAt(el,n,o){const r=el.getBoundingClientRect();fxBurst(r.left+r.width/2,r.top+r.height/2,n,o)}
+function fxLoop(){FX.clearRect(0,0,FXC.width,FXC.height);for(let i=FXP.length-1;i>=0;i--){const p=FXP[i];p.vx*=p.drag;p.vy=p.vy*p.drag+p.g;p.x+=p.vx;p.y+=p.vy;p.size+=p.grow;p.life--;if(p.life<=0){FXP.splice(i,1);continue}
+ FX.globalAlpha=Math.min(1,p.life/p.max*1.5);if(p.glow)FX.globalCompositeOperation="lighter";FX.fillStyle=p.color;
+ if(p.shape==="sq"){FX.save();FX.translate(p.x,p.y);FX.rotate(p.life*.25);FX.fillRect(-p.size/2,-p.size/2,p.size,p.size*.6);FX.restore()}else if(p.shape==="star"){FX.save();FX.translate(p.x,p.y);FX.rotate(p.life*.1);FX.beginPath();for(let k=0;k<10;k++){const r=k%2?p.size*.45:p.size;FX.lineTo(Math.cos(k*Math.PI/5)*r,Math.sin(k*Math.PI/5)*r)}FX.fill();FX.restore()}
+ else{FX.beginPath();FX.arc(p.x,p.y,Math.max(.5,p.size),0,7);FX.fill()}FX.globalCompositeOperation="source-over";FX.globalAlpha=1}
+ if(FXP.length)requestAnimationFrame(fxLoop);else{fxOn=false;FX.clearRect(0,0,FXC.width,FXC.height)}}
+const CELEB=["#FFD37E","#F6B44C","#63E0D4","#8FE07A","#A98BF0","#FF7A3D"];
+function celebrate(el){fxAt(el,46,{colors:CELEB,speed:9,up:4,life:60,size:5,shape:"star",g:.25})}
+function sparkle(el){fxAt(el,18,{colors:["#fff","#FFD37E","#63E0D4"],speed:4,life:30,size:3,glow:true,g:0})}
+
+/* drag-and-drop with a tap-tap fallback. items: [data-drag], zones: [data-drop]. onDrop(item, zone) returns true if accepted */
+function makeDnD(root,onDrop){let cur=null,ghost=null,sx=0,sy=0,moved=false,sel=null,py=0,scr=null;
+ const edge=()=>{if(!cur){scr=null;return}const m=70;if(py<m)scrollBy(0,-14);else if(py>innerHeight-m)scrollBy(0,14);scr=requestAnimationFrame(edge)};
+ const zones=()=>[...root.querySelectorAll("[data-drop]")];
+ const zoneAt=(x,y)=>zones().find(z=>{const r=z.getBoundingClientRect();return x>=r.left-8&&x<=r.right+8&&y>=r.top-8&&y<=r.bottom+8});
+ root.addEventListener("pointerdown",e=>{const it=e.target.closest("[data-drag]");if(!it||it.classList.contains("placed")||it.disabled)return;
+  if(sel&&sel!==it)sel.classList.remove("picked");
+  cur=it;sx=e.clientX;sy=e.clientY;moved=false;e.preventDefault();
+  ghost=it.cloneNode(true);ghost.classList.add("dnd-ghost");const r=it.getBoundingClientRect();ghost.style.width=r.width+"px";ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";ghost.style.opacity=0;document.body.appendChild(ghost);py=e.clientY;if(!scr)scr=requestAnimationFrame(edge)});
+ addEventListener("pointermove",e=>{if(!cur)return;py=e.clientY;if(Math.hypot(e.clientX-sx,e.clientY-sy)>10){moved=true;ghost.style.opacity=1;cur.classList.add("lifting");zones().forEach(z=>z.classList.add("dropready"))}
+  ghost.style.left=e.clientX+"px";ghost.style.top=e.clientY+"px";const z=zoneAt(e.clientX,e.clientY);zones().forEach(q=>q.classList.toggle("dropover",q===z))});
+ addEventListener("pointerup",e=>{if(!cur)return;const it=cur;cur=null;ghost.remove();it.classList.remove("lifting");zones().forEach(z=>z.classList.remove("dropready","dropover"));
+  if(moved){const z=zoneAt(e.clientX,e.clientY);if(z)onDrop(it,z);sel=null;return}
+  /* tap: select, then tap a zone */
+  if(sel===it){it.classList.remove("picked");sel=null;return}sel=it;it.classList.add("picked");sfx.click();zones().forEach(z=>z.classList.add("dropready"))});
+ root.addEventListener("click",e=>{const z=e.target.closest("[data-drop]");if(z&&sel){const it=sel;sel=null;it.classList.remove("picked");zones().forEach(q=>q.classList.remove("dropready"));onDrop(it,z)}
+  /* keyboard: Enter on an item picks it; Enter on a zone drops */
+  const it=e.target.closest("[data-drag]");if(it&&e.detail===0){if(sel)sel.classList.remove("picked");sel=it;it.classList.add("picked");zones().forEach(q=>q.classList.add("dropready"))}})}
+
+/* ===== real outlines (longitude, latitude), simplified ===== */
+const GEO={
+ na:[[-168,65.6],[-166,68.9],[-163,69.8],[-156.8,71.3],[-152,70.8],[-145,70.1],[-141,69.6],[-136,69],[-129,70.2],[-121,69.5],[-115,68],[-108,68.6],[-98,67.8],[-94,69.2],[-89,68.8],[-84,69.4],[-82,68],[-86,66.5],[-87.5,64.5],[-93,61.5],[-94.5,59],[-92,57],[-86,55.5],[-82.3,55],[-82,53],[-79.5,51.5],[-79,54.5],[-77,56],[-78,58.5],[-77.5,60.5],[-78.5,62.5],[-74,62.3],[-70,61],[-65,60.3],[-64,58],[-61.5,56],[-57.5,54],[-56,52],[-59.5,50.2],[-64.5,49.8],[-66.5,49.2],[-64.5,48.5],[-65,47],[-64,46],[-61,45.5],[-63.5,44.6],[-66,43.8],[-67,44.8],[-70,43.7],[-70.6,42.6],[-70,41.7],[-71.5,41.3],[-73.9,40.6],[-74.1,39.8],[-75.5,38.9],[-76.3,37.5],[-75.7,35.2],[-77.9,34],[-79.2,33.2],[-81,31.6],[-81.3,30.3],[-80.6,28.4],[-80,26.6],[-80.4,25.2],[-81.1,25.1],[-81.8,26.2],[-82.8,27.8],[-82.6,29],[-84,30.1],[-85.4,29.7],[-86.5,30.4],[-89,30.3],[-89.4,29.1],[-90.5,29.1],[-92,29.6],[-93.8,29.7],[-95,29.2],[-97.2,27.6],[-97.4,25.9],[-97.7,24],[-97.2,21.5],[-96,19.3],[-94.5,18.2],[-92,18.6],[-90.4,19.9],[-90.3,21],[-87.1,21.5],[-87.5,19.5],[-88.2,17.5],[-88.6,15.8],[-84,15.9],[-83.2,14.9],[-83.6,11],[-82,9],[-79.5,9.6],[-77.4,8.6],[-78.4,7.5],[-80.4,7.4],[-81.7,8.2],[-85.7,10],[-86.8,12.5],[-89.8,13.4],[-91.8,14.4],[-94,16],[-96.5,15.7],[-99.6,16.8],[-102,18],[-105.5,20.5],[-105.2,21.9],[-106.4,23.2],[-108.9,25.5],[-111,27.8],[-112.8,30.9],[-114.7,31.7],[-114.3,30],[-112,27.5],[-110.3,24.2],[-109.5,23.1],[-110.3,23.6],[-112.2,25],[-112.1,26.5],[-114.2,28],[-114.8,29.8],[-116,30.5],[-117.1,32.5],[-118.4,34],[-120.6,34.6],[-121.9,36.6],[-122.5,37.8],[-123.7,39],[-124.4,40.4],[-124.2,42],[-124,44.5],[-124,46.3],[-124.7,48.4],[-123.1,48.2],[-122.8,49],[-124.5,49.8],[-127.5,50.9],[-128.3,52.5],[-130.3,54.5],[-131.6,55.3],[-133.5,57.2],[-136,58.2],[-137.8,58.6],[-140.5,59.8],[-143.9,60],[-146.5,60.6],[-149.6,59.8],[-151.8,59.2],[-151.4,60.7],[-153.6,59.4],[-154.3,58],[-156.5,56.9],[-159.5,55.6],[-162.6,54.6],[-161.3,55.9],[-157.5,57.5],[-157.6,58.7],[-162,58.7],[-164.8,60.5],[-165.3,62.2],[-164.5,63.2],[-161.5,64.4],[-165.5,64.6]],
+ greenland:[[-73,78.3],[-60,82],[-40,83.5],[-22,82.3],[-18,77],[-21,72],[-24,69.5],[-32,68.2],[-40,65],[-43,60],[-48,61],[-51,64],[-54,67],[-55,70.5],[-58,75.5],[-66,76.5]],
+ lakes:[[[-92.1,46.7],[-90.5,46.6],[-88,46.9],[-86,46.5],[-84.6,46.5],[-84.9,47.9],[-86.5,48.7],[-88.4,48.4],[-89.6,48],[-91.5,47.1]],
+  [[-87.8,41.7],[-87.2,41.6],[-86.5,42.2],[-86.2,43.5],[-86.4,44.9],[-85,45.8],[-84.8,45.8],[-86,45.9],[-87.6,45.1],[-87.9,43.7],[-87.8,42.4]],
+  [[-84.7,45.9],[-83.5,46.1],[-81.7,46],[-80.5,45.6],[-80.1,44.6],[-81.6,44.4],[-81.7,43.3],[-82.4,43],[-82.5,43.9],[-83.4,44],[-83.4,45],[-84.4,45.6]],
+  [[-83.3,41.7],[-81.5,41.6],[-79.8,42.2],[-78.9,42.9],[-80.3,42.6],[-82,42],[-83,42.1]],
+  [[-79.8,43.3],[-78.7,43.4],[-76.9,43.3],[-76.2,43.6],[-76.6,44.1],[-77.7,43.9],[-79.2,43.6]]],
+ borders:[[[-123.3,49],[-95.15,49],[-95.15,49.38],[-94.8,49.3],[-94.6,48.7],[-93.4,48.6],[-92,48.3],[-90.8,48.2],[-89.6,48]],[[-82.4,43],[-82.5,42.6],[-83.1,42.1]],[[-79,43.3],[-79.1,42.9]],[[-76.3,44.2],[-75,45],[-71.5,45],[-70.6,45.6],[-69.2,47.4],[-67.8,47.1],[-67.8,45.7],[-67,44.8]],
+  [[-117.1,32.5],[-114.7,32.7],[-111,31.3],[-108.2,31.3],[-108.2,31.8],[-106.5,31.8],[-104.5,29.6],[-103,29],[-101.4,29.8],[-99.5,27.5],[-97.4,25.9]],[[-141,69.6],[-141,60.3],[-139,60.3],[-137,59.3],[-135.5,59.8],[-133,58.4],[-130,55.9]]],
+ wa:[[-124.7,48.4],[-123.2,48.1],[-122.8,48.4],[-123.3,49],[-117.03,49],[-117.03,46.42],[-116.92,46],[-118.98,46],[-119.6,45.92],[-121.2,45.65],[-122.25,45.55],[-122.8,45.85],[-123.4,46.2],[-124.05,46.27],[-124.1,47],[-124.4,47.6],[-124.7,48.4]],
+ ca:[[-124.2,42],[-120,42],[-120,39],[-114.63,35],[-114.6,34.3],[-114.72,32.72],[-117.12,32.53],[-118.4,34],[-120.6,34.6],[-121.9,36.6],[-122.5,37.8],[-123.7,39],[-124.4,40.4]],
+ ut:[[-114.05,42],[-111.05,42],[-111.05,41],[-109.05,41],[-109.05,37],[-114.05,37]],
+ mn:[[-97.23,49],[-95.15,49],[-95.15,49.38],[-94.8,49.3],[-94.6,48.7],[-93.4,48.6],[-92,48.3],[-90.8,48.2],[-89.6,48],[-90.4,47.7],[-91.5,47.1],[-92.1,46.75],[-92.3,46.7],[-92.3,46.08],[-92.9,45.6],[-92.75,45.1],[-92.8,44.75],[-92.3,44.55],[-91.6,44.03],[-91.22,43.5],[-96.45,43.5],[-96.45,45.3],[-96.84,45.6],[-96.56,45.94],[-96.8,47],[-97.15,48],[-97.23,49]],
+ ak:[[-141,69.6],[-145,70.1],[-152,70.8],[-156.8,71.3],[-163,69.8],[-166,68.9],[-168,65.6],[-165.5,64.6],[-161.5,64.4],[-164.5,63.2],[-165.3,62.2],[-164.8,60.5],[-162,58.7],[-157.6,58.7],[-157.5,57.5],[-161.3,55.9],[-162.6,54.6],[-159.5,55.6],[-156.5,56.9],[-154.3,58],[-153.6,59.4],[-151.4,60.7],[-151.8,59.2],[-149.6,59.8],[-146.5,60.6],[-143.9,60],[-140.5,59.8],[-137.8,58.6],[-136,58.2],[-133.5,57.2],[-131.6,55.3],[-130,55.9],[-133,58.4],[-137,59.3],[-139,60.3],[-141,60.3]],
+ hi:{kau:[[-159.79,22.06],[-159.6,22.23],[-159.4,22.23],[-159.3,22.08],[-159.33,21.94],[-159.47,21.88],[-159.62,21.89],[-159.76,21.97]],
+  nii:[[-160.25,21.9],[-160.12,22.02],[-160.05,21.95],[-160.1,21.78]],
+  oah:[[-158.28,21.57],[-158.12,21.6],[-157.99,21.71],[-157.82,21.6],[-157.65,21.31],[-157.82,21.26],[-158.1,21.3],[-158.23,21.43]],
+  mol:[[-157.31,21.1],[-157.25,21.22],[-156.93,21.17],[-156.71,21.16],[-156.73,21.06],[-157.05,21.08]],
+  lan:[[-157.06,20.88],[-156.9,20.92],[-156.81,20.82],[-156.93,20.73]],
+  mau:[[-156.69,20.95],[-156.5,21.0],[-156.35,20.92],[-156.0,20.8],[-155.98,20.7],[-156.15,20.62],[-156.44,20.58],[-156.47,20.72],[-156.57,20.79],[-156.69,20.88]],
+  kah:[[-156.7,20.6],[-156.55,20.6],[-156.6,20.52]],
+  big:[[-155.86,20.27],[-155.72,20.2],[-155.33,20.05],[-155.05,19.73],[-154.81,19.52],[-155.0,19.33],[-155.5,19.13],[-155.66,18.92],[-155.9,19.07],[-155.93,19.33],[-156.06,19.73],[-155.98,19.99],[-155.88,20.15]]},
+ plate:[[-178,51.2],[-172,51.6],[-168,52.6],[-160,54.2],[-153,56.4],[-148,59.2],[-143,59.6],[-138.5,58.6],[-134.5,55.2],[-131.5,52.3],[-129.6,50.6]],
+ cascadia:[[-129.6,50.6],[-127.6,48.6],[-125.8,46.5],[-125.2,44.2],[-124.8,42.2],[-125.2,40.4]],
+ sanandreas:[[-125.2,40.4],[-124.1,40.3],[-123.2,38.8],[-122.4,37.6],[-121,36.3],[-119.6,35],[-117.7,34.3],[-116.3,33.6],[-115.5,32.6],[-114.6,31.4],[-112.6,29.2],[-110.4,26],[-108.6,23.2],[-106.6,21]],
+ rift:[[-89.5,47.9],[-91.6,47.2],[-92.6,46.4],[-93.3,45.4],[-93.9,44.2],[-94.6,43],[-95.6,41.6],[-96.6,40.3],[-97.4,39.1]],
+ basin:[[-120.2,42],[-112.6,42],[-111.9,40.7],[-112.2,39],[-113.2,37.2],[-114.3,35.5],[-116,34.2],[-117.8,34.8],[-118.6,36.6],[-119.8,38.6]]};
+function mkProj(lon0,lat0,k,cx,cy,curved){return (lon,lat)=>[cx+(lon-lon0)*k*Math.cos((curved?lat:lat0)*Math.PI/180),cy-(lat-lat0)*k]}
+function svgShape(poly,w,h,pad){/* a real silhouette for the trip cards */const pts=Array.isArray(poly[0][0])?poly.flat():poly;let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const lat0=pts.reduce((s,p)=>s+p[1],0)/pts.length,c=Math.cos(lat0*Math.PI/180);
+ pts.forEach(([lo,la])=>{x0=Math.min(x0,lo*c);x1=Math.max(x1,lo*c);y0=Math.min(y0,-la);y1=Math.max(y1,-la)});const s=Math.min((w-2*pad)/(x1-x0),(h-2*pad)/(y1-y0)),ox=(w-(x1-x0)*s)/2,oy=(h-(y1-y0)*s)/2;
+ const path=p=>"M"+p.map(([lo,la])=>((lo*c-x0)*s+ox).toFixed(1)+" "+((-la-y0)*s+oy).toFixed(1)).join("L")+"Z";return (Array.isArray(poly[0][0])?poly.map(path).join(""):path(poly))}
+
+/* ===== FIELD TRIPS: canvas engine + realistic scenes ===== */
+const fcv=$("#fc"),g=fcv.getContext("2d"),W=1200,H=600;
+const F={t0:performance.now(),parts:[],shake:0,flash:0,scene:null};
+let ST={};
+function fEmit(o){if(F.parts.length<900)F.parts.push(Object.assign({vx:0,vy:0,l:60,s:4,g:0,c:"#ffd37e"},o))}
+function fShake(n){F.shake=Math.max(F.shake,n)}
+const lerp=(a,b,k)=>a+(b-a)*k,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---- noise + cached textures ---- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const NZ=(()=>{const r=rng(7),v=[];for(let i=0;i<4096;i++)v.push(r());return v})();
+function n1(x){const i=Math.floor(x),f=x-i,s=f*f*(3-2*f);return lerp(NZ[(i&4095+4096)%4096],NZ[((i+1)&4095+4096)%4096],s)}
+function fbm(x,o){let s=0,a=.5,f=1;for(let i=0;i<(o||4);i++){s+=a*n1(x*f+i*37);a*=.5;f*=2.03}return s}
+const TEX={};function tex(name,w,h,draw){if(!TEX[name]){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h,rng(name.length*99+w));TEX[name]=c}return TEX[name]}
+function pat(name,w,h,draw){const c=tex(name,w,h,draw);return TEX[name+"_p"]||(TEX[name+"_p"]=g.createPattern(c,"repeat"))}
+function speckle(c,w,h,r,base,cols,n,smin,smax){c.fillStyle=base;c.fillRect(0,0,w,h);for(let i=0;i<n;i++){c.fillStyle=cols[Math.floor(r()*cols.length)];c.globalAlpha=.35+r()*.6;const s=smin+r()*(smax-smin);c.beginPath();c.ellipse(r()*w,r()*h,s,s*(.5+r()*.6),r()*3,0,7);c.fill()}c.globalAlpha=1}
+const P_till=()=>pat("till",256,256,(c,w,h,r)=>{speckle(c,w,h,r,"#b59468",["#8f7552","#c9ab7c","#7d6a58","#a39b8e","#6e6258","#d8c3a0"],900,1,3);speckle2(c,w,h,r,["#857c74","#9c948b","#6b625c","#b0a597"],60,4,11)});
+function speckle2(c,w,h,r,cols,n,smin,smax){for(let i=0;i<n;i++){const x=r()*w,y=r()*h,s=smin+r()*(smax-smin);const gr=c.createRadialGradient(x-s*.3,y-s*.3,1,x,y,s);gr.addColorStop(0,"#d9d2c8");gr.addColorStop(1,cols[Math.floor(r()*cols.length)]);c.fillStyle=gr;c.beginPath();c.ellipse(x,y,s,s*(.6+r()*.4),r()*3,0,7);c.fill()}}
+const P_crust=()=>pat("crust",256,256,(c,w,h,r)=>speckle(c,w,h,r,"#7b6a5c",["#a89282","#5e5048","#c9b3a3","#3f3631","#d6a99a"],1800,.8,2.4));
+const P_basalt=()=>pat("basalt",256,256,(c,w,h,r)=>{speckle(c,w,h,r,"#2f3134",["#3d4044","#24262a","#4a4d50","#1b1c1f"],1500,.6,2);for(let i=0;i<40;i++){c.fillStyle="rgba(0,0,0,.55)";c.beginPath();c.arc(r()*w,r()*h,1+r()*2.5,0,7);c.fill()}});
+const P_plate=()=>pat("plate",256,128,(c,w,h,r)=>{speckle(c,w,h,r,"#3a4152",["#4a5264","#2c3240","#566078","#22283a"],900,.6,2)});
+const P_sed=()=>pat("sed",256,128,(c,w,h,r)=>{speckle(c,w,h,r,"#c8ad80",["#b79b6f","#d9c39a","#a88d63","#e3d2ae"],1200,.6,1.8);for(let y=0;y<h;y+=6+r()*6){c.fillStyle="rgba(120,90,50,.15)";c.fillRect(0,y,w,1)}});
+function mantleFill(y,t){const gr=g.createLinearGradient(0,y,0,H);gr.addColorStop(0,"#7a2a12");gr.addColorStop(.35,"#b3461a");gr.addColorStop(1,"#e9892e");g.fillStyle=gr;g.fillRect(-80,y,W+160,H-y+80);
+ g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.12;for(let i=0;i<5;i++){g.strokeStyle="#ffcf80";g.lineWidth=18;g.beginPath();for(let x=-60;x<=W+60;x+=30)g.lineTo(x,y+40+i*45+14*Math.sin(x/140+t/2600+i*1.7));g.stroke()}g.restore()}
+/* ---- sky, light, clouds ---- */
+function sky(top,mid,low,hy){const gr=g.createLinearGradient(0,0,0,hy);gr.addColorStop(0,top);gr.addColorStop(.6,mid);gr.addColorStop(1,low);g.fillStyle=gr;g.fillRect(-80,-80,W+160,hy+80);
+ const hz=g.createLinearGradient(0,hy-70,0,hy);hz.addColorStop(0,"rgba(255,255,255,0)");hz.addColorStop(1,"rgba(255,250,240,.35)");g.fillStyle=hz;g.fillRect(-80,hy-70,W+160,70)}
+function sunGlow(x,y,r,c){g.save();g.globalCompositeOperation="lighter";const gr=g.createRadialGradient(x,y,1,x,y,r*6);gr.addColorStop(0,c||"rgba(255,246,220,.95)");gr.addColorStop(.12,"rgba(255,238,200,.55)");gr.addColorStop(1,"rgba(255,220,160,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r*6,0,7);g.fill();g.restore()}
+const cloudTex=()=>tex("cloud",420,130,(c,w,h,r)=>{c.filter="blur(9px)";for(let i=0;i<26;i++){c.fillStyle=`rgba(255,255,255,${.18+r()*.28})`;c.beginPath();c.ellipse(60+r()*300,70+(r()-.5)*30,30+r()*60,10+r()*16,0,0,7);c.fill()}c.filter="none"});
+function wisps(t,y,n,a,sp){const ct=cloudTex();g.save();g.globalAlpha=a||.85;for(let i=0;i<(n||3);i++){const x=((i*470+t*(sp||.008))%(W+520))-460,yy=y+((i*53)%50);g.drawImage(ct,x,yy,420*(1-.15*(i%2)),130*(1-.15*(i%2)))}g.restore()}
+function ridge(x0,x1,base,top,seed,rough,col1,col2,snowY){g.beginPath();g.moveTo(x0,base+2);for(let x=x0;x<=x1;x+=6){const k=(x-x0)/(x1-x0),env=Math.sin(Math.PI*k);g.lineTo(x,base-(base-top)*env*(.55+.45*fbm(x/90+seed,5))-rough*fbm(x/22+seed*3,3))}g.lineTo(x1,base+2);g.closePath();
+ const gr=g.createLinearGradient(x0,top,x1,base);gr.addColorStop(0,col1);gr.addColorStop(1,col2);g.fillStyle=gr;g.fill();
+ if(snowY){g.save();g.clip();g.fillStyle="rgba(244,248,255,.95)";g.beginPath();g.moveTo(x0,snowY);for(let x=x0;x<=x1;x+=8)g.lineTo(x,snowY+14*fbm(x/30+seed,3)-6);g.lineTo(x1,top-80);g.lineTo(x0,top-80);g.fill();g.restore()}}
+function treeline(x0,x1,y,h,col,seed){g.fillStyle=col;g.beginPath();g.moveTo(x0,y);for(let x=x0;x<=x1;x+=4)g.lineTo(x,y-h*(.4+.6*fbm(x/9+seed,3)));g.lineTo(x1,y);g.fill()}
+/* ---- labels: clean, textbook style ---- */
+const FONT='"Atkinson Hyperlegible",Verdana,sans-serif';
+function label(x,y,txt,col,size,align){const s=Math.round((size||14)*1.25);g.save();g.font=`600 ${s}px ${FONT}`;g.textBaseline="middle";const w=g.measureText(txt).width,px=align==="left"?x:align==="right"?x-w:x-w/2;
+ g.fillStyle="rgba(8,10,26,.66)";g.strokeStyle="rgba(255,255,255,.22)";g.lineWidth=1;g.beginPath();g.roundRect(px-8,y-s*.72,w+16,s*1.44,6);g.fill();g.stroke();g.fillStyle=col||"#fff";g.textAlign="left";g.fillText(txt,px,y+1);g.restore()}
+function caption(kick,title){g.save();g.font=`700 13px ${FONT}`;const k=kick.toUpperCase(),kw=g.measureText(k).width*1.12;g.font=`700 24px Georgia,serif`;const w=Math.max(g.measureText(title).width,kw,140)+30;g.fillStyle="rgba(8,10,26,.62)";g.strokeStyle="rgba(246,180,76,.55)";g.beginPath();g.roundRect(W-w-18,16,w,62,10);g.fill();g.stroke();
+ g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle="#F6B44C";g.font=`700 13px ${FONT}`;g.fillText(k.split("").join(String.fromCharCode(8202)),W-w-4,38);g.fillStyle="#fff";g.font=`700 24px Georgia,serif`;g.fillText(title,W-w-4,66);g.restore()}
+function leader(x1,y1,x2,y2){g.save();g.strokeStyle="rgba(255,255,255,.75)";g.lineWidth=1.5;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.fillStyle="#fff";g.beginPath();g.arc(x2,y2,3,0,7);g.fill();g.restore()}
+function arrow(x1,y1,x2,y2,col,w){g.save();g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w||4;g.lineCap="round";g.shadowColor="rgba(0,0,0,.4)";g.shadowBlur=6;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2+4*Math.cos(a),y2+4*Math.sin(a));g.lineTo(x2-14*Math.cos(a-.45),y2-14*Math.sin(a-.45));g.lineTo(x2-14*Math.cos(a+.45),y2-14*Math.sin(a+.45));g.fill();g.restore()}
+function glow(x,y,r,c){g.save();g.globalCompositeOperation="lighter";const gr=g.createRadialGradient(x,y,1,x,y,r);gr.addColorStop(0,c||"rgba(255,214,140,.85)");gr.addColorStop(1,"rgba(255,80,30,0)");g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+function sea(y0,y1,t,a){const gr=g.createLinearGradient(0,y0,0,y1);gr.addColorStop(0,`rgba(38,118,170,${a||1})`);gr.addColorStop(.25,`rgba(20,80,135,${a||1})`);gr.addColorStop(1,`rgba(6,28,62,${a||1})`);g.fillStyle=gr;g.beginPath();g.moveTo(-80,y1);for(let x=-80;x<=W+80;x+=8)g.lineTo(x,y0+2*Math.sin(x/34+t/600)+1.5*Math.sin(x/11-t/400));g.lineTo(W+80,y1);g.fill();
+ g.save();g.globalAlpha=.25;g.strokeStyle="#cfeaff";g.lineWidth=1;for(let i=0;i<14;i++){const x=(i*97+t*.02)%W;g.beginPath();g.moveTo(x,y0+5+i%3*3);g.lineTo(x+30,y0+5+i%3*3);g.stroke()}g.restore()}
+function drawParts(){for(let i=F.parts.length-1;i>=0;i--){const p=F.parts[i];p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--;if(p.grow)p.s+=p.grow;if(p.l<=0||p.y>H+40){F.parts.splice(i,1);continue}
+  g.save();if(p.glow)g.globalCompositeOperation="lighter";g.globalAlpha=p.smoke?Math.min(.55,p.l/90):Math.min(1,p.l/20);g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s,0,7);g.fill();g.restore()}}
+function fountain(x,y,n,pow){for(let i=0;i<n;i++)fEmit({x:x+(Math.random()-.5)*10,y,vx:(Math.random()-.5)*pow*.7,vy:-pow*(.6+Math.random()*.6),l:55,s:1.5+Math.random()*2.5,c:["#ff5a1a","#ffb347","#ffdf8a","#e8360c"][i%4],g:.2,glow:1})}
+function steam(x,y,big){fEmit({x:x+(Math.random()-.5)*30,y,vx:(Math.random()-.5)*.8,vy:-.8-Math.random()*1.2,l:120,s:big?14:9,grow:.45,c:"rgba(236,240,246,.55)",smoke:1})}
+/* ---- maps ---- */
+function polyPath(P,proj){P.forEach(([lo,la],i)=>{const [x,y]=proj(lo,la);i?g.lineTo(x,y):g.moveTo(x,y)});g.closePath()}
+function lineGeo(P,proj){g.beginPath();P.forEach(([lo,la],i)=>{const [x,y]=proj(lo,la);i?g.lineTo(x,y):g.moveTo(x,y)})}
+const P_land=()=>pat("land",256,256,(c,w,h,r)=>{speckle(c,w,h,r,"#6f8a55",["#7f9a60","#5f7a4a","#8aa36a","#667f50","#93a874"],1400,1,4)});
+function ocean(c1,c2){const gr=g.createRadialGradient(W*.55,H*.45,60,W*.55,H*.5,W*.8);gr.addColorStop(0,c1||"#1f5f93");gr.addColorStop(1,c2||"#0b2a4f");g.fillStyle=gr;g.fillRect(-80,-80,W+160,H+160)}
+function graticule(proj,lons,lats){g.save();g.strokeStyle="rgba(255,255,255,.08)";g.lineWidth=1;for(const lo of lons){g.beginPath();for(let la=0;la<=85;la+=2){const [x,y]=proj(lo,la);la?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}for(const la of lats){g.beginPath();for(let lo=-190;lo<=-20;lo+=2){const [x,y]=proj(lo,la);lo>-190?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.restore()}
+function land(polys,proj,fill){g.save();g.shadowColor="rgba(150,210,255,.35)";g.shadowBlur=16;g.fillStyle="#7d9a62";g.beginPath();polys.forEach(P=>polyPath(P,proj));g.fill();g.restore();
+ g.save();g.beginPath();polys.forEach(P=>polyPath(P,proj));g.clip();g.fillStyle=fill||P_land();g.fillRect(-80,-80,W+160,H+160);
+ const sh=g.createLinearGradient(0,0,W,H);sh.addColorStop(0,"rgba(255,255,230,.12)");sh.addColorStop(1,"rgba(0,20,10,.25)");g.fillStyle=sh;g.fillRect(-80,-80,W+160,H+160);g.restore();
+ g.save();g.strokeStyle="rgba(20,40,30,.55)";g.lineWidth=1.2;g.beginPath();polys.forEach(P=>polyPath(P,proj));g.stroke();g.restore()}
+function lakes(proj){g.save();g.fillStyle="#2a6fa6";g.strokeStyle="rgba(10,30,50,.5)";g.lineWidth=1;GEO.lakes.forEach(L=>{g.beginPath();polyPath(L,proj);g.fill();g.stroke()});g.restore()}
+function borders(proj){g.save();g.strokeStyle="rgba(250,245,230,.55)";g.lineWidth=1.2;g.setLineDash([5,4]);GEO.borders.forEach(B=>{lineGeo(B,proj);g.stroke()});g.setLineDash([]);g.restore()}
+function stateFill(P,proj,col,on){g.save();g.beginPath();polyPath(P,proj);g.fillStyle=col;g.globalAlpha=on?.92:.6;g.fill();g.globalAlpha=1;g.strokeStyle="#fff";g.lineWidth=on?2.5:1.5;g.stroke();g.restore()}
+function boundary(P,proj,col,teeth,t){g.save();g.strokeStyle=col;g.lineWidth=4;g.lineJoin="round";g.shadowColor=col;g.shadowBlur=8;lineGeo(P,proj);g.stroke();g.restore();
+ if(teeth){g.save();g.fillStyle=col;for(let i=0;i<P.length-1;i++){const [x1,y1]=proj(...P[i]),[x2,y2]=proj(...P[i+1]),d=Math.hypot(x2-x1,y2-y1),n=Math.floor(d/22);for(let j=0;j<n;j++){const k=(j+.5)/n,x=lerp(x1,x2,k),y=lerp(y1,y2,k),a=Math.atan2(y2-y1,x2-x1)+(teeth>0?Math.PI/2:-Math.PI/2);g.beginPath();g.moveTo(x+6*Math.cos(a+Math.PI/2),y+6*Math.sin(a+Math.PI/2));g.lineTo(x+10*Math.cos(a),y+10*Math.sin(a));g.lineTo(x-6*Math.cos(a+Math.PI/2),y-6*Math.sin(a+Math.PI/2));g.fill()}}g.restore()}}
+function pin(x,y,col,txt,side){g.save();g.shadowColor="rgba(0,0,0,.5)";g.shadowBlur=6;g.fillStyle=col;g.beginPath();g.arc(x,y,8,0,7);g.fill();g.restore();g.strokeStyle="#fff";g.lineWidth=2.5;g.beginPath();g.arc(x,y,8,0,7);g.stroke();if(txt)label(x+(side==="left"?-16:16),y,txt,"#fff",12,side==="left"?"right":"left")}
+const centroid=(P,proj)=>{let sx=0,sy=0;P.forEach(([lo,la])=>{const [x,y]=proj(lo,la);sx+=x;sy+=y});return [sx/P.length,sy/P.length]};
+function mkConic(lon0,k,cx,py,n){return (lon,lat)=>{const rho=k*(90-lat),th=n*(lon-lon0)*Math.PI/180;return [cx+rho*Math.sin(th),py+rho*Math.cos(th)]}}
+const SC={};
+/* ================= MINNESOTA ================= */
+const P_gneiss=()=>tex("gneissBig",1200,240,(c,w,h,r)=>{for(let y=0;y<h;y+=1){const k=fbm(y/14,4);c.fillStyle=k>.62?"#e9a7a0":k>.52?"#d7c7c3":k>.44?"#8e8285":k>.36?"#c77f7f":"#3c3437";c.fillRect(0,y,w,1)}
+ const img=c.getImageData(0,0,w,h),src=new Uint8ClampedArray(img.data);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dy=Math.round(16*Math.sin(x/90+fbm(x/60,3)*4)+10*fbm(x/25+y/40,3)),sy=clamp(y+dy,0,h-1),i=(y*w+x)*4,j=(sy*w+x)*4;img.data[i]=src[j];img.data[i+1]=src[j+1];img.data[i+2]=src[j+2]}c.putImageData(img,0,0);
+ for(let i=0;i<2500;i++){c.fillStyle=r()<.5?"rgba(0,0,0,.18)":"rgba(255,255,255,.15)";c.fillRect(r()*w,r()*h,1.5,1.5)}});
+SC.mn1=t=>{const v=ST.v||0;sky("#3d6fb0","#8fb8de","#e6eef3",205);sunGlow(980,80,14);wisps(t,40,3,.8);
+ treeline(-60,1260,203,9,"#5b6e46",2);g.fillStyle="#c8b46a";g.fillRect(-60,200,W+120,6);g.fillStyle="#7d8f4e";g.fillRect(-60,205,W+120,8);
+ g.fillStyle=P_till();g.fillRect(-60,213,W+120,172);const tg=g.createLinearGradient(0,213,0,385);tg.addColorStop(0,"rgba(80,50,20,.25)");tg.addColorStop(1,"rgba(0,0,0,.15)");g.fillStyle=tg;g.fillRect(-60,213,W+120,172);
+ g.drawImage(P_gneiss(),0,385,W,240);g.fillStyle="rgba(0,0,0,.18)";g.fillRect(0,385,W,4);
+ const d=v*250,w=170+520*v,bx=600,L=bx-w/2,R=bx+w/2,bl=bx-w/5,br=bx+w/5,bot=205+d;
+ g.save();g.beginPath();g.moveTo(L,205);g.bezierCurveTo(L+40,205+d*.2,bl-30,bot,bl,bot);g.lineTo(br,bot);g.bezierCurveTo(br+30,bot,R-40,205+d*.2,R,205);g.closePath();g.clip();sky("#3d6fb0","#8fb8de","#e6eef3",205+d+40);
+ g.fillStyle="rgba(80,90,60,.25)";g.fillRect(L,205,w,d);g.restore();
+ g.save();g.strokeStyle="rgba(40,30,20,.35)";g.lineWidth=2;g.beginPath();g.moveTo(L,205);g.bezierCurveTo(L+40,205+d*.2,bl-30,bot,bl,bot);g.moveTo(R,205);g.bezierCurveTo(R-40,205+d*.2,br+30,bot,br,bot);g.stroke();g.restore();
+ if(v>0){const wl=(F.slide&&v<1?34:12)*Math.min(1,v*3);const gr=g.createLinearGradient(0,bot-wl,0,bot);gr.addColorStop(0,"#5aa4d6");gr.addColorStop(1,"#1d5b8f");g.fillStyle=gr;g.beginPath();g.moveTo(bl-wl*1.2,bot-wl);g.lineTo(br+wl*1.2,bot-wl);g.lineTo(br,bot);g.lineTo(bl,bot);g.fill();
+  if(F.slide&&v<1)for(let i=0;i<2;i++)fEmit({x:bl+Math.random()*(br-bl),y:bot-wl,vx:(Math.random()-.5)*1.5,vy:-.8,l:28,s:2.5,c:"rgba(230,245,255,.8)"})}
+ if(v<.4){g.save();g.globalAlpha=1-v*2.2;const ig=g.createLinearGradient(-60,80,300,200);ig.addColorStop(0,"#ffffff");ig.addColorStop(1,"#bcd6ea");g.fillStyle=ig;g.beginPath();g.moveTo(-60,205);g.lineTo(-60,70);g.bezierCurveTo(120,60,230+v*200,110,330+v*260,205);g.fill();g.strokeStyle="rgba(90,130,170,.5)";g.lineWidth=1.5;for(let i=0;i<6;i++){g.beginPath();g.moveTo(20+i*45,90+i*6);g.lineTo(40+i*48,200);g.stroke()}g.restore();label(110,48,"Melting glacier","#e9f4ff",12)}
+ caption(v>.2?"Minnesota River Valley":"Minnesota · 12,000 years ago","Uncover the oldest rock");
+ leader(160,300,110,270);label(110,256,"Glacial till: mixed sand, clay & stones","#ffe8b8",12,"left");
+ if(v>.72){leader(bl+20,bot-24,bl-70,bot-60);label(bl-70,bot-74,"Morton Gneiss · 3.5 billion years","#ffd6d0",13,"right")}};
+SC.mn2=t=>{const v=ST.v||0,gap=v*280,n=Math.floor(v*9);sky("#2b2150","#a75d58","#f1a768",250);sunGlow(160,110,16,"rgba(255,220,170,.9)");
+ mantleFill(400,t);glow(600,410,140+gap*.5,"rgba(255,190,110,.55)");
+ const lx=600-gap/2,rx=600+gap/2,tilt=gap*.14;
+ g.save();g.beginPath();g.rect(lx-6,250,gap+12,160);g.clip();for(let i=0;i<n;i++){const y=400-15*(i+1);g.fillStyle=P_basalt();g.fillRect(lx-6,y,gap+12,15);g.fillStyle="rgba(0,0,0,.35)";g.fillRect(lx-6,y,gap+12,1.5);
+  if(i===n-1&&v<1){g.fillStyle="rgba(255,110,40,.85)";g.fillRect(lx-6,y,gap+12,5);g.save();g.globalCompositeOperation="lighter";for(let k=0;k<6;k++){g.strokeStyle="rgba(255,200,90,.6)";g.lineWidth=1.5;g.beginPath();g.moveTo(lx+k*gap/6,y+2);g.lineTo(lx+k*gap/6+14,y+10);g.stroke()}g.restore()}}g.restore();
+ for(const side of [-1,1]){g.save();g.beginPath();if(side<0){g.moveTo(-80,250);g.lineTo(lx,250);g.lineTo(lx+tilt,400);g.lineTo(-80,400)}else{g.moveTo(W+80,250);g.lineTo(rx,250);g.lineTo(rx-tilt,400);g.lineTo(W+80,400)}g.closePath();g.fillStyle=P_crust();g.fill();
+  const sg=g.createLinearGradient(0,250,0,400);sg.addColorStop(0,"rgba(255,230,200,.06)");sg.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=sg;g.fill();g.restore()}
+ g.fillStyle="#56663f";g.fillRect(-80,244,lx+80,8);g.fillRect(rx,244,W,8);
+ if(v>.3&&v<1){g.save();g.globalCompositeOperation="lighter";g.strokeStyle="rgba(255,150,60,.75)";g.lineWidth=3;for(const x of [lx+gap*.3,rx-gap*.35]){g.beginPath();g.moveTo(x,400);for(let y=400;y>400-15*n;y-=10)g.lineTo(x+4*Math.sin(y/8+t/300),y);g.stroke()}g.restore();if(F.slide)fountain(600,400-15*n,2,5)}
+ if(ST.done){const wt=400-15*n;const wg=g.createLinearGradient(0,252,0,wt);wg.addColorStop(0,"rgba(60,140,200,.9)");wg.addColorStop(1,"rgba(14,50,100,.95)");g.fillStyle=wg;g.fillRect(lx+2,252,gap-4,wt-252);label(600,236,"Lake Superior fills the old rift","#dff1ff",12)}
+ arrow(330,206,180,206,"#ffd37e");arrow(870,206,1020,206,"#ffd37e");
+ label(230,320,"North American Plate","#ffe3b0",12);label(980,320,"North American Plate","#ffe3b0",12);if(v>.3)label(600,470,"Magma rises from the mantle","#fff0c8",12);
+ caption("Minnesota · 1.1 billion years ago","The Midcontinent Rift")};
+const BUB=[[300,250,30],[430,330,22],[540,230,36],[660,320,26],[790,240,32],[910,330,24],[1000,250,22],[360,420,22],[600,425,30],[860,425,20]];
+const P_lava=()=>tex("lavaTex",900,300,(c,w,h,r)=>{c.fillStyle="#2a1410";c.fillRect(0,0,w,h);for(let i=0;i<180;i++){c.strokeStyle=`rgba(255,${120+r()*90|0},40,${.4+r()*.5})`;c.lineWidth=1+r()*3;c.beginPath();let x=r()*w,y=r()*h;c.moveTo(x,y);for(let k=0;k<5;k++){x+=(r()-.5)*70;y+=(r()-.5)*40;c.lineTo(x,y)}c.stroke()}});
+function agate(x,y,r,k,seed){for(let b=0;b<9;b++){const rr=r*(1-b/9)*k;if(rr<=1)continue;g.beginPath();for(let a=0;a<=Math.PI*2+.01;a+=.12){const rad=rr*(.82+.18*fbm(a*1.6+seed+b*.3,3));g.lineTo(x+rad*Math.cos(a),y+rad*.86*Math.sin(a))}g.closePath();
+  g.fillStyle=["#7a1f14","#c8452a","#efe1cf","#b8341f","#f6ead9","#d9682f","#932a18","#e9d6bf","#c95a2b"][b];g.fill()}
+ g.save();g.globalAlpha=.25*k;const hl=g.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);hl.addColorStop(0,"#fff");hl.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=hl;g.beginPath();g.arc(x,y,r,0,7);g.fill();g.restore()}
+SC.mn3=t=>{const s=ST.stage||0;g.fillStyle="#14161c";g.fillRect(-80,-80,W+160,H+160);
+ g.save();g.beginPath();g.roundRect(150,150,900,340,26);g.clip();
+ if(s===1){g.drawImage(P_lava(),150,150);g.save();g.globalCompositeOperation="lighter";g.globalAlpha=.35+.15*Math.sin(t/300);g.drawImage(P_lava(),150+((t/40)%40),150);g.restore();glow(600,320,460,"rgba(255,140,60,.35)")}
+ else{g.fillStyle=s===0?P_crust():P_basalt();g.fillRect(150,150,900,340)}
+ BUB.forEach(([x,y,r],i)=>{if(s===1){const yy=y-((t/40+i*13)%14);const bg=g.createRadialGradient(x-r*.3,yy-r*.3,1,x,yy,r*.8);bg.addColorStop(0,"rgba(255,240,210,.95)");bg.addColorStop(1,"rgba(255,170,80,.4)");g.fillStyle=bg;g.beginPath();g.arc(x,yy,r*.75,0,7);g.fill()}
+  if(s>=2){const hg=g.createRadialGradient(x+r*.25,y+r*.25,1,x,y,r);hg.addColorStop(0,"#0b0c0e");hg.addColorStop(1,"#262a2e");g.fillStyle=hg;g.beginPath();g.ellipse(x,y,r,r*.86,0,0,7);g.fill();g.strokeStyle="rgba(255,255,255,.12)";g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,r,r*.86,0,Math.PI*1.1,Math.PI*1.8);g.stroke()}
+  if(s>=3){const k=s===3?clamp((t-ST.t)/1800,0,1):1;g.fillStyle=`rgba(80,160,220,${.55*k})`;g.beginPath();g.ellipse(x,y+r*(1-k)*.5,r*.95,r*.82*k,0,0,7);g.fill()}
+  if(s>=4)agate(x,y,r*.98,clamp((t-ST.t)/1600,0,1),i*7)});
+ if(s===3&&Math.random()<.5){const b=BUB[Math.floor(Math.random()*BUB.length)];fEmit({x:b[0]+(Math.random()-.5)*10,y:150,vy:2.2,l:40,s:2,c:"#8fd3ff"})}
+ g.restore();g.strokeStyle="rgba(255,255,255,.2)";g.lineWidth=2;g.beginPath();g.roundRect(150,150,900,340,26);g.stroke();
+ if(s>=4){agate(1110,150,44,clamp((t-ST.t)/1600,0,1),99);label(1110,212,"Polished agate","#ffd6c8",11)}
+ caption("Lake Superior agate · step "+s+" of 4",["Long ago, under Minnesota","Hot lava full of gas bubbles","Cooled basalt with empty holes","Mineral water seeps in","Bands of minerals: agates!"][s]);
+ if(s>=4)label(150,120,"Red and orange bands come from iron","#ffd2c4",12,"left")};
+const PNA=mkConic(-100,9.2,600,-110,.72);
+SC.mn4=t=>{ocean();graticule(PNA,[-160,-140,-120,-100,-80,-60],[20,30,40,50,60,70]);land([GEO.na,GEO.greenland],PNA);lakes(PNA);borders(PNA);
+ const pins=ST.pins||[],on=k=>pins.includes(k);stateFill(GEO.ak,PNA,"#d9764a",on("ak"));stateFill(GEO.wa,PNA,"#d9764a",on("wa"));stateFill(GEO.ca,PNA,"#d9764a",on("ca"));stateFill(GEO.mn,PNA,"#5fbf6a",on("mn"));
+ boundary(GEO.plate,PNA,"#ff4b4b",1);boundary(GEO.cascadia,PNA,"#ff4b4b",1);boundary(GEO.sanandreas,PNA,"#ff4b4b",0);
+ if(Math.random()<.4){const B=[GEO.plate,GEO.cascadia,GEO.sanandreas][Math.floor(Math.random()*3)],i=Math.floor(Math.random()*(B.length-1)),k=Math.random(),[x1,y1]=PNA(...B[i]),[x2,y2]=PNA(...B[i+1]);fEmit({x:lerp(x1,x2,k),y:lerp(y1,y2,k),l:30,s:3,grow:.5,c:"rgba(255,230,120,.7)",glow:1,smoke:1})}
+ const C={wa:[centroid(GEO.wa,PNA),"Washington"],ca:[centroid(GEO.ca,PNA),"California"],ak:[centroid(GEO.ak,PNA),"Alaska"],mn:[centroid(GEO.mn,PNA),"Minnesota"]};
+ pins.forEach(k=>{const [[x,y],n]=C[k];pin(x,y,k==="mn"?"#3fae55":"#e2553a",n,k==="mn"?"right":"left")});
+ if(on("mn")){const [x,y]=C.mn[0];g.strokeStyle="rgba(140,230,150,.6)";g.lineWidth=2;g.setLineDash([4,5]);g.beginPath();g.arc(x,y,70+6*Math.sin(t/400),0,7);g.stroke();g.setLineDash([]);label(x,y+92,"Middle of the plate: calm","#d4ffc4",12)}
+ label(62,34,"Plate boundary (lots of earthquakes)","#ffb4a8",12,"left");g.strokeStyle="#ff4b4b";g.lineWidth=4;g.beginPath();g.moveTo(22,34);g.lineTo(48,34);g.stroke();
+ caption("Earthquakes in North America","Edges shake, middles don't")};
+/* ================= UTAH ================= */
+SC.ut1=t=>{const v=ST.v||0;ocean("#1d5a8c","#0a2648");const latY=L=>545-L*6.6;
+ for(const L of [0,10,20,30,40,50]){g.strokeStyle=L?"rgba(255,255,255,.16)":"rgba(255,211,126,.85)";g.lineWidth=L?1:2.5;g.setLineDash(L?[6,6]:[]);g.beginPath();g.moveTo(0,latY(L));g.lineTo(W,latY(L));g.stroke();g.setLineDash([]);label(1180,latY(L)-14,L?L+"° N":"Equator",L?"#cfe6ff":"#ffd37e",11,"right")}
+ const utLat=lerp(15,39.3,v),rot=lerp(-.38,0,v),ux=lerp(560,600,v),uy=latY(utLat),k=6.6;
+ const proj=(lo,la)=>{const x0=(lo+111.6)*k*Math.cos(39.3*Math.PI/180),y0=-(la-39.3)*k*1.0;return [ux+x0*Math.cos(rot)-y0*Math.sin(rot),uy+x0*Math.sin(rot)+y0*Math.cos(rot)]};
+ const desert=v<.5;land([GEO.na],proj,desert?pat("dunes",256,256,(c,w,h,r)=>{speckle(c,w,h,r,"#d7a35d",["#e2b06a","#c48f4c","#e9c07e","#b98446"],1400,1,3);c.strokeStyle="rgba(150,95,45,.35)";c.lineWidth=2;for(let i=0;i<40;i++){const x=r()*w,y=r()*h;c.beginPath();c.arc(x,y,14+r()*10,Math.PI*1.1,Math.PI*1.9);c.stroke()}}):null);
+ g.save();g.globalAlpha=clamp(1-Math.abs(v-.5)*2.5,0,1);g.fillStyle="rgba(214,170,100,.0)";g.restore();
+ stateFill(GEO.ut,proj,"#e3642f",true);const [cx,cy]=centroid(GEO.ut,proj);label(cx+22,cy,"Utah · about "+Math.round(utLat)+"° N","#fff",13,"left");
+ caption(v<.05?"190 million years ago":v>.95?"Today":"Millions of years pass…",v<.5?"A giant sand desert":"North America drifts north")};
+const P_nav=()=>tex("navajo",1200,220,(c,w,h,r)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,"#e9a56c");gr.addColorStop(.5,"#d9824f");gr.addColorStop(1,"#c56b3e");c.fillStyle=gr;c.fillRect(0,0,w,h);
+ for(let set=0;set<4;set++){const y0=set*55;c.strokeStyle="rgba(120,50,20,.55)";c.lineWidth=2;c.beginPath();c.moveTo(0,y0);c.lineTo(w,y0+4);c.stroke();c.strokeStyle="rgba(140,60,25,.3)";c.lineWidth=1.2;for(let x=-80;x<w;x+=16){c.beginPath();c.moveTo(x,y0);c.quadraticCurveTo(x+40,y0+10,x+70,y0+55);c.stroke()}}
+ for(let i=0;i<3000;i++){c.fillStyle=r()<.5?"rgba(255,230,200,.18)":"rgba(90,30,10,.12)";c.fillRect(r()*w,r()*h,1.4,1.4)}});
+const P_mor=()=>tex("morrison",1200,140,(c,w,h,r)=>{const cols=["#9a8f8a","#8a7a86","#a6796e","#7f8a7c","#9b7f8f","#b3958a","#857a82"];let y=0;while(y<h){const th=8+r()*20;c.fillStyle=cols[Math.floor(r()*cols.length)];c.fillRect(0,y,w,th);y+=th}
+ for(let i=0;i<2600;i++){c.fillStyle=r()<.5?"rgba(255,255,255,.1)":"rgba(0,0,0,.12)";c.fillRect(r()*w,r()*h,1.5,1.5)}});
+function bone(x,y,len,ang,th){g.save();g.translate(x,y);g.rotate(ang);const gr=g.createLinearGradient(0,-th,0,th);gr.addColorStop(0,"#efe2c8");gr.addColorStop(1,"#a88b62");g.fillStyle=gr;g.strokeStyle="rgba(70,50,30,.7)";g.lineWidth=1.5;
+ g.beginPath();g.moveTo(-len/2+th,-th*.55);g.quadraticCurveTo(0,-th*.35,len/2-th,-th*.55);g.arc(len/2-th*.6,-th*.5,th*.75,Math.PI,Math.PI*2.2);g.arc(len/2-th*.6,th*.5,th*.75,-.2,Math.PI);g.lineTo(len/2-th,th*.55);g.quadraticCurveTo(0,th*.35,-len/2+th,th*.55);g.arc(-len/2+th*.6,th*.5,th*.75,0,Math.PI*1.2);g.arc(-len/2+th*.6,-th*.5,th*.75,Math.PI*.8,Math.PI*2);g.closePath();g.fill();g.stroke();g.restore()}
+SC.ut2=t=>{const L=ST.placed||{};sky("#3f7fc0","#9cc3e3","#f1dcb8",190);sunGlow(1000,60,14);wisps(t,30,2,.6);
+ ridge(-60,520,182,120,4,6,"#c4865a","#8f5a3c");ridge(420,1260,184,135,9,5,"#b87a52","#7f4f33");
+ g.fillStyle="#cdb48c";g.fillRect(-60,180,W+120,62);for(let i=0;i<900;i++){g.fillStyle=i%2?"rgba(120,90,50,.12)":"rgba(255,240,210,.14)";g.fillRect((i*137)%1200,180+(i*53)%62,2,2)}
+ g.drawImage(P_mor(),0,242,W,140);g.drawImage(P_nav(),0,382,W,220);
+ g.fillStyle="rgba(0,0,0,.25)";g.fillRect(0,240,W,3);g.fillRect(0,380,W,3);
+ if(L.mor){bone(260,300,110,.2,9);bone(430,340,70,-.5,7);bone(560,290,150,.05,11);bone(760,330,90,.7,8);bone(980,300,120,-.15,9);
+  g.fillStyle="#d9c7a6";for(let i=0;i<9;i++){g.beginPath();g.ellipse(640+i*22,350+Math.sin(i)*6,9,7,0,0,7);g.fill();g.strokeStyle="rgba(70,50,30,.6)";g.stroke()}label(640,372,"Fossil bones","#fff",11)}
+ if(L.nav)label(280,470,"Cross-bedding = old sand dunes","#fff",11);
+ caption("Dinosaur National Monument","Reading the rock layers");label(1170,568,"Oldest","#ffe0c8",11,"right");label(1170,206,"Youngest","#ffe0c8",11,"right")};
+SC.ut3=t=>{const v=ST.v||0;sky("#4f8cc8","#a6c9e6","#f2dcb6",470);sunGlow(140,70,14);mantleFill(470,t);
+ const n=7,span=1120+120*v,bw=span/n,x0=600-span/2;
+ for(let i=0;i<n;i++){const xa=x0+i*bw,xb=xa+bw,up=i%2===0,drop=up?-14*v:70*v,tilt=(up?1:-1)*.06*v;
+  g.save();g.translate((xa+xb)/2,330);g.rotate(tilt);g.translate(-(xa+xb)/2,-330);
+  g.beginPath();g.moveTo(xa+8*v,300+drop);g.lineTo(xb-8*v,300+drop);g.lineTo(xb-16*v,470);g.lineTo(xa+16*v,470);g.closePath();g.fillStyle=P_crust();g.fill();const sg=g.createLinearGradient(0,300,0,470);sg.addColorStop(0,"rgba(255,230,200,.08)");sg.addColorStop(1,"rgba(0,0,0,.35)");g.fillStyle=sg;g.fill();
+  if(up&&v>.25){ridge(xa+6,xb-6,301+drop,301+drop-70*v,i*3,6,"#9a7458","#5e4636",301+drop-56*v)}
+  g.restore();if(!up&&v>.45){g.fillStyle=P_sed();g.beginPath();g.moveTo(xa+14,300+drop+2);g.lineTo(xb-14,300+drop+2);g.lineTo(xb-14,300+drop-16*v);g.lineTo(xa+14,300+drop-16*v);g.fill();g.fillStyle="rgba(240,240,235,.75)";g.fillRect((xa+xb)/2-24,300+drop-17*v,48,3)}
+  if(i<n-1&&v>.2){g.strokeStyle="rgba(255,90,70,.85)";g.lineWidth=2.5;g.setLineDash([7,5]);g.beginPath();g.moveTo(xb,300);g.lineTo(xb+(up?10:-10),470);g.stroke();g.setLineDash([])}}
+ arrow(190,210,50,210,"#ffd37e");arrow(1010,210,1150,210,"#ffd37e");label(120,186,"West","#ffd37e",12);label(1080,186,"East","#ffd37e",12);
+ if(v>.6){const bx=x0+3.5*bw;label(bx,322,"Basin (valley)","#fff2d6",12);label(x0+4.5*bw,190,"Range (mountains)","#fff",12);label(x0+3*bw,500,"Fault","#ffb4a8",11)}
+ caption("Western Utah & Nevada","The Basin and Range")};
+function tower(x,base,w,h,sw,body,win,roofFn){g.save();g.translate(x,base);g.transform(1,0,sw/h,1,0,0);const gr=g.createLinearGradient(-w/2,0,w/2,0);gr.addColorStop(0,body[0]);gr.addColorStop(1,body[1]);g.fillStyle=gr;g.fillRect(-w/2,-h,w,h);
+ for(let r=0;r<Math.floor((h-16)/18);r++)for(let c=0;c<Math.floor((w-10)/14);c++){g.fillStyle=(r*7+c*3)%5?win:"rgba(255,226,150,.85)";g.fillRect(-w/2+7+c*14,-h+10+r*18,8,10)}if(roofFn)roofFn(w,h);g.restore()}
+SC.ut4=t=>{const sh=ST.shakeT?clamp(1-(t-ST.shakeT)/3400,0,1):0,q=Math.sin(t/55);sky("#3f7fc0","#a3c8e6","#eef2f4",430);sunGlow(160,70,14);wisps(t,40,3,.7);
+ ridge(700,1280,432,120,5,10,"#8d8277","#4f4a46",200);ridge(860,1280,432,170,11,8,"#7a6f66","#3f3b38",235);
+ g.fillStyle="#a59a6e";g.beginPath();g.moveTo(760,432);g.lineTo(820,410-4*sh);g.lineTo(1260,410-4*sh);g.lineTo(1260,432);g.fill();
+ g.fillStyle="#8e9a5e";g.fillRect(-60,430,W+120,170);for(let i=0;i<500;i++){g.fillStyle=i%2?"rgba(60,80,30,.15)":"rgba(220,230,170,.1)";g.fillRect((i*131)%1200,432+(i*29)%160,3,2)}
+ g.strokeStyle="#ff4b4b";g.lineWidth=3;g.setLineDash([10,7]);g.beginPath();g.moveTo(800,430);g.lineTo(850,600);g.stroke();g.setLineDash([]);label(870,560,"Wasatch Fault","#ffb4a8",12,"left");
+ for(const [x,w,h,c] of [[90,60,150,["#6d7a8c","#4b5566"]],[150,46,210,["#7b8798","#55606f"]],[215,70,120,["#8a8f96","#62676e"]],[520,50,170,["#6f7f8f","#4c5866"]],[760,40,90,["#8a8070","#635b50"]]])tower(x,432,w,h,sh*10*q,c,"rgba(30,40,55,.75)");
+ tower(360,432,120,170,sh*20*q,["#9a8a76","#6e604f"],"rgba(40,40,45,.8)",(w,h)=>{g.fillStyle="#7b6c58";g.fillRect(-14,-h-60,28,60);g.beginPath();g.moveTo(-18,-h-60);g.lineTo(0,-h-90);g.lineTo(18,-h-60);g.fill();g.fillStyle="#f0e6cf";g.beginPath();g.arc(0,-h-40,8,0,7);g.fill()});
+ tower(640,432,104,210,sh*(ST.pads>=3?3:16)*q,["#5f8a7e","#3f6559"],"rgba(25,45,45,.75)");
+ for(let i=0;i<(ST.pads||0);i++){const x=600+i*34;g.fillStyle="#1d1d1f";g.fillRect(x,430,24,12);g.fillStyle="#4a4a4e";g.fillRect(x,433,24,2);g.fillRect(x,438,24,2)}
+ label(360,456,"Old building","#fff",12);label(640,456,"Your building","#fff",12);
+ if(sh>0&&Math.random()<.5)fEmit({x:Math.random()*W,y:432,vy:-.8,l:50,s:6,grow:.35,c:"rgba(170,150,120,.45)",smoke:1});
+ caption("Salt Lake City, Utah","Living on the Wasatch Fault")};
+/* ================= HAWAII ================= */
+function island(x,base,top,w,young,seed){g.beginPath();g.moveTo(x-w,base);for(let k=-1;k<=1.001;k+=.02){const px=x+k*w,prof=young?Math.pow(Math.max(0,1-k*k),1.1)*(.97+.03*fbm(k*9+seed,2)):Math.pow(Math.max(0,1-k*k),1.5)*(.75+.4*fbm(k*7+seed,3));g.lineTo(px,base-(base-top)*prof)}g.lineTo(x+w,base);g.closePath();
+ const gr=g.createLinearGradient(0,top,0,base);gr.addColorStop(0,young?"#5b4d45":"#3f7a3c");gr.addColorStop(.35,young?"#4a3f3a":"#4d8a42");gr.addColorStop(.36,"#22476b");gr.addColorStop(1,"#15253d");g.fillStyle=gr;g.fill()}
+SC.hi1=t=>{const v=ST.v||0,sl=190;sky("#2f7fc4","#8cc6ec","#e8f5fb",sl);sunGlow(1050,60,14);wisps(t,30,2,.6);
+ mantleFill(362,t);const off=v*900;g.save();g.translate(-(off%256),0);g.fillStyle=P_plate();g.fillRect(-80,300,W+600,62);g.restore();g.fillStyle="rgba(0,0,0,.3)";g.fillRect(-80,300,W+160,2);
+ g.save();g.globalCompositeOperation="lighter";for(let i=0;i<14;i++){const y=600-i*18,wob=10*Math.sin(t/400+i*.7)+6*fbm(i+t/900,2);const gr=g.createRadialGradient(820+wob,y,2,820+wob,y,40+i*.8);gr.addColorStop(0,"rgba(255,230,150,.35)");gr.addColorStop(1,"rgba(255,90,30,0)");g.fillStyle=gr;g.beginPath();g.arc(820+wob,y,46,0,7);g.fill()}g.restore();
+ sea(sl,300,t,.94);
+ for(let j=0;j<4;j++){const born=j*.25;if(v<born)continue;const x=820-(v-born)*900,dist=820-x;if(x<-140)continue;const hgt=dist<70?(v-born)*900/70*190:190*Math.max(.45,1-dist/2600),top=300-hgt;
+  island(x,300,top,120+dist*.08,dist<80,j*5);if(dist<80&&hgt>150){glow(x,top,40);if(Math.random()<.3)fountain(x,top,1,5);if(Math.random()<.2)steam(x,top-6)}
+  if(top<sl){g.save();g.globalAlpha=.5;g.strokeStyle="#bfe7ff";g.lineWidth=2;g.beginPath();g.moveTo(x-(120+dist*.08)*.6,sl+2);g.lineTo(x+(120+dist*.08)*.6,sl+2);g.stroke();g.restore()}}
+ label(820,560,"Hot spot: stays in one place","#fff2c8",12);arrow(560,392,340,392,"#ffd37e",3);label(450,420,"Pacific Plate moves northwest, about 10 cm a year","#ffe3b0",11);
+ caption("Pacific Ocean, cross-section","The Hawaiian hot spot")};
+const PHI=mkProj(-157.55,20.55,140,600,330,false);const ISL_XY={};for(const k of ["kau","oah","mau","big"]){const [x,y]=centroid(GEO.hi[k],PHI);ISL_XY[k]=[Math.round(x),Math.round(y)]}
+SC.hi2=t=>{ocean("#1a6aa8","#082848");const P=ST.placed||{};
+ g.save();g.strokeStyle="rgba(120,200,240,.22)";g.lineWidth=26;g.lineJoin="round";g.filter="blur(6px)";Object.values(GEO.hi).forEach(I=>{g.beginPath();polyPath(I,PHI);g.stroke()});g.filter="none";g.restore();
+ const hs=PHI(-155.2,18.9);g.save();g.globalCompositeOperation="lighter";const hg=g.createRadialGradient(hs[0],hs[1],4,hs[0],hs[1],120);hg.addColorStop(0,"rgba(255,170,80,.55)");hg.addColorStop(1,"rgba(255,90,30,0)");g.fillStyle=hg;g.beginPath();g.arc(hs[0],hs[1],120,0,7);g.fill();g.restore();
+ Object.entries(GEO.hi).forEach(([k,I])=>{g.save();g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=10;g.beginPath();polyPath(I,PHI);const [cx,cy]=centroid(I,PHI);const gr=g.createRadialGradient(cx-10,cy-10,2,cx,cy,90);gr.addColorStop(0,k==="big"?"#6b5b4e":"#4f7d43");gr.addColorStop(.6,k==="big"?"#56604a":"#3f6c38");gr.addColorStop(1,"#c9b98a");g.fillStyle=gr;g.fill();g.restore();g.strokeStyle="rgba(240,230,190,.8)";g.lineWidth=1.5;g.beginPath();polyPath(I,PHI);g.stroke()});
+ const [kx,ky]=PHI(-155.29,19.41);glow(kx,ky,26,"rgba(255,140,60,.8)");if(Math.random()<.15)steam(kx,ky,0);
+ for(const k of ["kau","oah","mau","big"])if(P[k]){const [x,y]=ISL_XY[k];label(x,y+62,{kau:"Kauaʻi · ~5 million yrs",oah:"Oʻahu · ~3 million yrs",mau:"Maui · ~1 million yrs",big:"Big Island · under 1 million"}[k],"#fff",12)}
+ label(hs[0]+70,hs[1]-6,"Hot spot","#fff2c8",12,"left");arrow(250,110,110,60,"#ffd37e",3);label(120,136,"Plate moves northwest","#ffd37e",11,"left");
+ caption("Hawaiian Islands, from above","Older  ←→  younger")};
+SC.hi3=t=>{const s=ST.stage||0,k=ST.t?clamp((t-ST.t)/3000,0,1):0,sl=420;sky("#1c2148","#a65b54","#f4a066",300);sunGlow(150,120,14,"rgba(255,210,160,.9)");
+ sea(sl,H,t);const ext=s>=3?60*k:0;
+ g.beginPath();g.moveTo(-80,sl+10);for(let x=-80;x<=1180+ext;x+=6){const kk=(x-600)/560,prof=Math.max(0,1-kk*kk);g.lineTo(x,sl-210*prof-4*fbm(x/30,3))}g.lineTo(1180+ext,sl+8);g.lineTo(1260,H);g.lineTo(-80,H);g.closePath();g.fillStyle=P_basalt();g.fill();
+ const hg=g.createLinearGradient(0,210,0,sl);hg.addColorStop(0,"rgba(120,110,100,.25)");hg.addColorStop(1,"rgba(0,0,0,.3)");g.fillStyle=hg;g.fill();
+ g.fillStyle="#1b1b1e";g.beginPath();g.ellipse(600,214,70,10,0,0,7);g.fill();g.fillStyle="#ff6a2a";g.beginPath();g.ellipse(600,214,46,6,0,0,7);g.fill();glow(600,210,90);
+ if(s>=1){fountain(600,210,3,8);if(Math.random()<.3)steam(600,200)}
+ if(s>=2){const reach=s===2?k:1;g.save();g.lineCap="round";for(const [lw,c] of [[22,"rgba(255,90,30,.35)"],[10,"#ff6a2a"],[4,"#ffe08a"]]){g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.moveTo(640,218);for(let q=0;q<=reach;q+=.02){const x=640+540*q,kk=(x-600)/560;g.lineTo(x+6*Math.sin(q*18),sl-210*Math.max(0,1-kk*kk)+4)}g.stroke()}g.restore()}
+ if(s>=3){for(let i=0;i<2;i++)steam(1150+ext*Math.random(),sl,1);label(1060,330,"New land!","#fff",13)}
+ caption("Big Island, Hawaiʻi","Kīlauea erupts")};
+SC.hi4=t=>{const sl=170;sky("#2f7fc4","#8cc6ec","#e8f5fb",sl);sunGlow(1060,50,12);wisps(t,24,2,.5);g.fillStyle=P_plate();g.fillRect(-80,560,W+160,60);mantleFill(600,t);
+ const grow=ST.found?clamp((t-ST.t)/2500,0,1):0;island(160,560,sl-40,260,false,3);island(520,560,sl-85,300,true,8);island(900,560,330-90*grow,170,true,12);
+ sea(sl,560,t,.55);label(160,sl-62,"Maui","#fff",12);label(520,sl-108,"Big Island","#fff",12);
+ if(ST.found){glow(900,330-90*grow,50);label(900,280-90*grow,"Kamaʻehuakanaloa (underwater)","#fff2c8",12)}
+ glow(860,600,170,"rgba(255,170,80,.4)");arrow(300,250,140,250,"#ffd37e",3);label(220,276,"Plate moves northwest","#ffd37e",11);
+ caption("Southeast of the Big Island","Where is the next island?")};
+/* ================= PLATE DETECTIVE ================= */
+const PUS=mkConic(-97,16.5,640,-500,.72),PHI2=mkProj(-157.55,20.58,40,1030,518,false);
+SC.det=t=>{ocean();graticule(PUS,[-130,-120,-110,-100,-90,-80,-70],[25,30,35,40,45,50]);land([GEO.na],PUS);lakes(PUS);borders(PUS);
+ const P=ST.placed||{};
+ g.save();g.globalAlpha=.55;g.fillStyle="rgba(230,150,90,.6)";g.beginPath();polyPath(GEO.basin,PUS);g.fill();g.restore();
+ g.save();g.strokeStyle="rgba(60,200,255,.85)";g.lineWidth=3;g.setLineDash([8,6]);lineGeo(GEO.rift,PUS);g.stroke();g.setLineDash([]);g.restore();
+ boundary(GEO.cascadia,PUS,"#ff4b4b",1);boundary(GEO.sanandreas,PUS,"#ff4b4b",0);
+ stateFill(GEO.wa,PUS,"#4f9fd8",!!P.wa);stateFill(GEO.mn,PUS,"#3fae8a",!!P.mn);stateFill(GEO.ut,PUS,"#e3642f",!!P.ut);
+ g.save();g.fillStyle="rgba(8,10,26,.55)";g.strokeStyle="rgba(255,255,255,.3)";g.beginPath();g.roundRect(880,440,300,150,10);g.fill();g.stroke();g.restore();
+ Object.values(GEO.hi).forEach(I=>{g.beginPath();polyPath(I,PHI2);g.fillStyle=P.hi?"#c9952f":"#7d9a62";g.fill();g.strokeStyle="#fff";g.lineWidth=1;g.stroke()});const hs=PHI2(-155.2,18.9);glow(hs[0],hs[1],40,"rgba(255,160,80,.6)");
+ const C={wa:centroid(GEO.wa,PUS),mn:centroid(GEO.mn,PUS),ut:centroid(GEO.ut,PUS),hi:PHI2(-156.6,21.5)};const N={wa:"Washington",mn:"Minnesota",ut:"Utah",hi:"Hawaii"};
+ for(const k in C){const [x,y]=C[k];label(x,y-(k==="hi"?40:0),N[k]+(P[k]?": "+P[k]:""),P[k]?"#d4ffc4":"#fff",12)}
+ {const a=PUS(-126.5,45.2),b=PUS(-95.5,41.2),c=PUS(-117,38.6);label(a[0]-14,a[1],"Subduction zone","#ffb4a8",11,"right");label(b[0]+14,b[1],"Old rift (buried)","#bfeaff",11,"left");label(c[0],c[1]+18,"Basin & Range","#ffd8b8",11)}
+ caption("Four places, four plate stories","Plate Detective")};
+function frame(){const t=performance.now()-F.t0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,W,H);
+ const sx=F.shake?(Math.random()-.5)*F.shake:0,sy=F.shake?(Math.random()-.5)*F.shake:0;F.shake*=.92;if(F.shake<.3)F.shake=0;g.setTransform(1,0,0,1,sx,sy);
+ if(F.scene&&SC[F.scene])SC[F.scene](t);else{g.fillStyle="#141633";g.fillRect(0,0,W,H)}drawParts();
+ if(F.flash>0){g.setTransform(1,0,0,1,0,0);g.fillStyle=`rgba(255,230,190,${F.flash})`;g.fillRect(0,0,W,H);F.flash=Math.max(0,F.flash-.03)}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ===== FIELD TRIPS: places, stops, questions, game logic ===== */
+const CARDS={
+ ft_mn:{n:"North Star Geologist",i:"❄️",r:"rare",f:"Minnesota: 3.5-billion-year-old gneiss, a 1.1-billion-year-old rift, and agates.",how:"Finish the Minnesota trip"},
+ ft_ut:{n:"Red Rock Ranger",i:"🏜️",r:"rare",f:"Utah: ancient dunes, dinosaur bones, the Basin and Range, and the Wasatch Fault.",how:"Finish the Utah trip"},
+ ft_hi:{n:"Hot Spot Hunter",i:"🌺",r:"rare",f:"Hawaii: islands made by a hot spot as the Pacific Plate slides northwest.",how:"Finish the Hawaii trip"},
+ ft_det:{n:"Plate Detective",i:"🕵️",r:"epic",f:"You matched every place to its plate story!",how:"Solve Plate Detective"},
+ ft_star:{n:"Rock Star",i:"🌟",r:"legendary",f:"A perfect trip: every star on the first try!",how:"Get all 8 stars on one trip"}};
+const VOC={"Morton Gneiss":"One of the oldest rocks on Earth, about 3.5 billion years old. Say it like \"nice.\"","Midcontinent Rift":"A giant crack where North America started to pull apart 1.1 billion years ago.","Lake Superior agate":"Minnesota's state gemstone. It formed in gas bubbles inside old lava.","Navajo Sandstone":"Red rock made from giant sand dunes about 190 million years ago.","Dinosaur National Monument":"A park in Utah and Colorado with a wall of more than 1,500 dinosaur bones.","Morrison Formation":"A rock layer about 150 million years old, full of dinosaur fossils.","Basin and Range":"Land where the crust is stretching, making valleys (basins) and mountains (ranges).","Wasatch Fault":"A big fault along Salt Lake City, at the foot of the Wasatch Mountains.","hot spot":"A spot of very hot rock deep in the mantle that stays in one place and makes volcanoes.","Kīlauea":"One of the most active volcanoes on Earth, on Hawaii's Big Island.","shield volcano":"A wide volcano with gentle slopes and runny lava."};
+const PLACES={
+mn:{nm:"Minnesota",ic:"❄️",card:"ft_mn",col:"#3f8fcf",blurb:"3.5-billion-year-old rocks, a giant rift, and agates",hello:"Welcome to Minnesota! Some of the oldest rocks on Earth are here. 🪨",stops:[
+ {ic:"🪨",nm:"Oldest Rock",title:"Morton Gneiss",scene:"mn1",
+  read:`In the Minnesota River Valley is one of the oldest rocks on Earth: <span class="v">Morton Gneiss</span> (say "nice"). It formed about <b>3.5 billion years ago</b> as granite. Heat and pressure changed it. A giant flood from melting glaciers carved the valley and uncovered it.`,
+  hello:"This rock is hiding under glacial soil. Slide to send the flood and uncover it! 🌊",
+  task:{type:"slider",tt:"🎚️ Slide to send the glacier flood",steps:[["🧊","Ice melts","The glaciers melt, and a huge lake fills up behind the ice. 🧊"],["🌊","Big flood","The lake bursts out in a giant flood! 🌊"],["⛏️","Valley carved","The rushing water digs a deep valley. ⛏️"],["🪨","Gneiss found","There it is: pink-and-gray Morton Gneiss, 3.5 billion years old! 🪨"]],done:"You uncovered one of Earth's oldest rocks! 🎉"},
+  Q:[{q:"Morton Gneiss started as granite, then heat and pressure changed it. So it is a…",c:["Metamorphic rock","Sedimentary rock","Fossil"],a:0,why:"Metamorphic means \"changed form.\" Heat and pressure turned granite into gneiss."},
+     {q:"Earth formed 4.6 billion years ago. The gneiss formed 3.5 billion years ago. How old was Earth then?",c:["1.1 billion years","8.1 billion years","1.5 billion years"],a:0,math:{given:[["Earth formed","4.6 billion years ago"],["Gneiss formed","3.5 billion years ago"]],formula:"4.6 − 3.5 = ?"},hint:"Subtract: 4.6 − 3.5.",why:"4.6 − 3.5 = 1.1. Earth was only 1.1 billion years old. That's young for a planet!"}]},
+ {ic:"↔️",nm:"The Rift",title:"The Midcontinent Rift",scene:"mn2",
+  read:`About <b>1.1 billion years ago</b>, North America started to tear apart right here! This crack is the <span class="v">Midcontinent Rift</span>. Lava poured out, layer after layer. Then the pulling stopped, so no ocean formed. Today Lake Superior sits in the old rift.`,
+  hello:"Long ago, Minnesota almost split in two! Slide to pull the continent apart. ↔️",
+  task:{type:"slider",tt:"🎚️ Slide to pull the continent apart",steps:[["↔️","Stretch","The continent stretches like taffy. ↔️"],["⚡","Crack","It cracks open in the middle! ⚡"],["🌋","Lava floods","Magma rises and lava floods the crack, layer after layer. 🌋"],["🛑","Rift stops","Then the pulling stopped. The rift failed, so no ocean formed. 🛑"]],done:"That's a divergent boundary that gave up! Lake Superior fills the old rift today. 💧"},
+  Q:[{q:"When plates pull apart, the boundary is…",c:["Divergent","Convergent","Transform"],a:0,why:"Divergent means moving apart. The Midcontinent Rift was a divergent boundary that stopped."},
+     {q:"Morton Gneiss is 3,500 million years old. The rift lava is 1,100 million years old. How much older is the gneiss?",c:["2,400 million years","4,600 million years","2,000 million years"],a:0,math:{given:[["Gneiss","3,500 million years"],["Rift lava","1,100 million years"]],formula:"older − younger"},hint:"Subtract: 3,500 − 1,100.",why:"3,500 − 1,100 = 2,400 million years older."}]},
+ {ic:"🔴",nm:"Agates",title:"Lake Superior Agates",scene:"mn3",
+  read:`Minnesota's state gemstone is the <span class="v">Lake Superior agate</span>. It formed in the rift's lava! Gas made bubbles in the lava. Later, water seeped into the holes and left minerals in layers. Iron made the red colors.`,
+  hello:"Let's make an agate! Press the buttons in order. 🔴",
+  task:{type:"seq",tt:"▶️ Make an agate, step by step",btns:[["🌋 Lava with gas bubbles",1,"Hot lava is full of gas bubbles, like a fizzy drink! 🌋"],["🧊 Lava cools into basalt",2,"The lava cools into dark basalt rock. The bubbles leave holes. 🕳️"],["💧 Water seeps into the holes",3,"Water carrying minerals seeps into the holes. 💧"],["🔴 Bands of minerals fill in",4,"Layer by layer, the minerals fill the holes. Agates! 🔴"]],done:"You made a Lake Superior agate! Glaciers later spread them all over Minnesota. 🧊"},
+  Q:[{q:"What gives Lake Superior agates their red color?",c:["Iron","Paint from the lake","Sunlight"],a:0,why:"Iron in the minerals makes the red and orange bands. Iron is a big part of Minnesota's rocks."},
+     {q:"Most agate bubbles were about 1 cm wide. The biggest found are about 22 cm wide. How many times wider is the biggest?",c:["22 times","21 times","23 times"],a:0,math:{given:[["Most bubbles","1 cm"],["Biggest","22 cm"]],formula:"22 ÷ 1 = ?"},hint:"Divide: 22 ÷ 1.",why:"22 ÷ 1 = 22. The biggest agates are 22 times wider. They are very rare!"}]},
+ {ic:"🗺️",nm:"Quiet Middle",title:"The Middle of the Plate",scene:"mn4",
+  read:`Minnesota has very few earthquakes and no active volcanoes. Why? It sits in the <b>middle</b> of the North American Plate. Most quakes happen at <b>plate edges</b>, like Washington's coast.`,
+  hello:"Where do earthquakes happen? Drag each state to the right group. 🗺️",
+  task:{type:"bins",tt:"🗺️ Drag each state to the right group",tokens:[["wa","🌲","Washington","edge"],["ca","🌴","California","edge"],["ak","🏔️","Alaska","edge"],["mn","❄️","Minnesota","mid"]],bins:[["edge","🔴 Plate edge","Lots of quakes"],["mid","🟢 Middle of plate","Few quakes"]],wrong:"Look at the map! The red line is the plate edge. Is that state near it?",done:"Right! Quakes happen at plate edges. Minnesota is in the calm middle. 🟢"},
+  Q:[{q:"Why does Minnesota have so few earthquakes?",c:["It is in the middle of a plate, far from the edges","It is too cold for earthquakes","The lakes stop earthquakes"],a:0,why:"Most earthquakes happen where plates meet. Minnesota is far from any plate edge."},
+     {q:"How did agates get spread all across Minnesota?",c:["Glaciers carried them","Volcanoes threw them","People planted them"],a:0,why:"Glaciers scraped up agates and dropped them all over the state as the ice melted."}]}]},
+ut:{nm:"Utah",ic:"🏜️",card:"ft_ut",col:"#e3895a",blurb:"Ancient dunes, dinosaur bones, and a fault by Salt Lake City",hello:"Welcome to Utah! Red rocks, dinosaurs, and a moving crust. 🏜️",stops:[
+ {ic:"🏜️",nm:"Old Desert",title:"An Ancient Sand Desert",scene:"ut1",
+  read:`Utah's red rocks at Zion and Arches are <span class="v">Navajo Sandstone</span>. About <b>190 million years ago</b> they were giant sand dunes in the biggest sand desert ever. Back then, Utah was much closer to the <b>equator</b>. The plate has moved north since!`,
+  hello:"Utah was once a giant desert near the equator. Slide to move through time! ⏳",
+  task:{type:"slider",tt:"🎚️ Slide from 190 million years ago to today",steps:[["🏜️","Desert","190 million years ago: huge sand dunes near the equator. 🏜️"],["🧭","Plate moves","The North American Plate slowly drifts. 🧭"],["⬆️","Going north","Utah keeps moving north… ⬆️"],["📍","Today","Today Utah is about 40° north. The dunes turned into sandstone! 📍"]],done:"That's continental drift! The dunes became Utah's red rock. 🎉"},
+  Q:[{q:"Why was Utah so close to the equator long ago?",c:["The plate has moved since then","The equator moved to Utah","Utah was underwater"],a:0,why:"Plates move! North America has slowly drifted north over millions of years."},
+     {q:"Then Utah was about 15° north. Today it is about 40° north. How many degrees did it move?",c:["25°","55°","15°"],a:0,math:{given:[["Then","about 15° N"],["Today","about 40° N"]],formula:"today − then"},hint:"Subtract: 40 − 15.",why:"40 − 15 = 25 degrees north. That's a long trip for a plate!"}]},
+ {ic:"🦕",nm:"Fossils",title:"Dinosaur Rock Layers",scene:"ut2",
+  read:`At <span class="v">Dinosaur National Monument</span>, a wall holds more than <b>1,500 dinosaur bones</b>! They are in the <span class="v">Morrison Formation</span>, a rock layer about <b>150 million years old</b>. In rock layers, the <b>oldest layer is on the bottom</b>.`,
+  hello:"Oldest on the bottom, youngest on top! Drag each rock layer to its spot. 🦕",
+  task:{type:"label",tt:"🎯 Drag each layer onto the cliff",cards:[["nav","Navajo Sandstone · 190 million yrs"],["mor","Morrison Formation · 150 million yrs 🦴"],["top","Younger rock · on top"]],zones:[["nav",880,470],["mor",880,320],["top",880,208]],lines:{nav:"Yes! The oldest layer, old sand dunes, is on the bottom.",mor:"Right! The dinosaur layer is in the middle. Look at the bones! 🦴",top:"Yes! The youngest rock is on top."},wrong:"Not there. Remember: oldest on the bottom, youngest on top.",done:"You read the rock layers like a geologist! 🦕"},
+  Q:[{q:"In rock layers, which layer is usually the oldest?",c:["The one on the bottom","The one on top","The middle one"],a:0,why:"New layers pile on top of old ones, so the bottom layer formed first."},
+     {q:"Navajo Sandstone is 190 million years old. The Morrison Formation is 150 million. How much older is the Navajo?",c:["40 million years","340 million years","50 million years"],a:0,math:{given:[["Navajo","190 million years"],["Morrison","150 million years"]],formula:"older − younger"},hint:"Subtract: 190 − 150.",why:"190 − 150 = 40 million years older."}]},
+ {ic:"⛰️",nm:"Stretching",title:"The Basin and Range",scene:"ut3",
+  read:`West of Salt Lake City, the crust is being <b>stretched</b> east to west. It cracks into blocks. Some blocks drop down into valleys (basins). Others stay high as mountains (ranges). This is the <span class="v">Basin and Range</span>.`,
+  hello:"Let's stretch the crust! Slide and watch the blocks. ⛰️",
+  task:{type:"slider",tt:"🎚️ Slide to stretch the crust",steps:[["↔️","Stretch","The crust gets pulled east and west. ↔️"],["⚡","Faults","It cracks along faults! ⚡"],["⬇️","Blocks drop","Some blocks drop down. ⬇️"],["⛰️","Basins & ranges","Low basins and high ranges, side by side! ⛰️"]],done:"That's the Basin and Range! Stretching made Utah's mountains and valleys. 🎉"},
+  Q:[{q:"In the Basin and Range, the crust is…",c:["Stretching apart","Being squeezed together","Sinking into the mantle"],a:0,why:"The crust is being pulled east to west, so it cracks into blocks."},
+     {q:"A crack where blocks of rock move is called a…",c:["Fault","Fossil","Glacier"],a:0,why:"A fault is a crack in the crust where rocks move. Earthquakes happen on faults."}]},
+ {ic:"🏙️",nm:"Wasatch Fault",title:"The Wasatch Fault",scene:"ut4",
+  read:`The <span class="v">Wasatch Fault</span> runs along the edge of Salt Lake City. Big quakes (about magnitude 7) hit it about every <b>1,350 years</b> on average. In 2020, a magnitude 5.7 quake shook the city. Engineers put rubber pads under some buildings to make them safer.`,
+  hello:"Let's quake-proof your building! Drag 3 rubber pads under it, then shake. 🏙️",
+  task:{type:"pads",tt:"🛠️ Drag 3 rubber pads under your building",done:"See? Your building barely moved. The rubber pads soak up the shaking! 🏆"},
+  Q:[{q:"Why do engineers put rubber pads under buildings?",c:["So the building shakes less in a quake","To make the building taller","To stop the fault from moving"],a:0,why:"The pads let the ground shake under the building, so the building itself moves much less."},
+     {q:"Big quakes come about every 1,350 years on average. The last was about 1,300 years ago. How many years until the average?",c:["About 50 years","2,650 years","1,300 years"],a:0,math:{given:[["Average gap","1,350 years"],["Since the last one","1,300 years"]],formula:"1,350 − 1,300 = ?"},hint:"Subtract: 1,350 − 1,300.",why:"1,350 − 1,300 = 50. But an average is not a schedule. A quake could come any time, so Utah gets ready now."}]}]},
+hi:{nm:"Hawaii",ic:"🌺",card:"ft_hi",col:"#2a8fd0",blurb:"Islands built by a hot spot in the middle of a plate",hello:"Aloha! Let's see how a hot spot builds islands. 🌺",stops:[
+ {ic:"🔥",nm:"Hot Spot",title:"The Hawaiian Hot Spot",scene:"hi1",
+  read:`Hawaii is in the <b>middle</b> of the Pacific Plate, far from any edge. Under it is a <span class="v">hot spot</span>: very hot rock that stays in one place. The plate slides over it about <b>10 cm a year</b>. Again and again, new volcanoes grow.`,
+  hello:"Slide to move the Pacific Plate over the hot spot. Watch the islands form! 🏝️",
+  task:{type:"slider",tt:"🎚️ Slide to move the Pacific Plate",steps:[["🔥","Hot spot","Hot rock rises from deep in the mantle. 🔥"],["🌋","Volcano","Magma breaks through and builds a volcano! 🌋"],["🏝️","Island","The volcano grows above the sea: an island! 🏝️"],["⬅️","Carried away","The plate carries it away, and a new one starts. ⬅️"]],done:"That's how a hot spot makes a chain of islands! 🏝️🏝️🏝️"},
+  Q:[{q:"What stays in one place: the hot spot or the plate?",c:["The hot spot","The plate","Both move together"],a:0,why:"The hot spot stays put. The Pacific Plate slides over it, carrying each island away."},
+     {q:"The plate moves about 10 cm a year. How far does it move in 100 years?",c:["1,000 cm (10 meters)","110 cm","10 cm"],a:0,math:{given:[["Speed","10 cm per year"],["Time","100 years"]],formula:"distance = speed × time"},hint:"Multiply: 10 × 100.",why:"10 × 100 = 1,000 cm. That's 10 meters, about the length of a school bus!"}]},
+ {ic:"🏝️",nm:"Island Ages",title:"Old Islands, Young Islands",scene:"hi2",
+  read:`The islands are like a conveyor belt. <b>Kauaʻi</b> is the oldest big island, about 5 million years old. The <b>Big Island</b> is the youngest and still growing. The farther an island is from the hot spot, the older it is.`,
+  hello:"Drag each island's name to the right island. Oldest is farthest from the hot spot! 🏝️",
+  task:{type:"label",tt:"🎯 Name each island",cards:[["kau","Kauaʻi · about 5 million yrs"],["oah","Oʻahu · about 3 million yrs"],["mau","Maui · about 1 million yrs"],["big","Big Island · under 1 million"]],zones:["kau","oah","mau","big"].map(k=>[k,ISL_XY[k][0],ISL_XY[k][1]-(k==="big"?95:62)]),lines:{kau:"Yes! Kauaʻi is oldest, farthest northwest.",oah:"Right! Oʻahu is next.",mau:"Yes! Maui is younger.",big:"Right! The Big Island sits on the hot spot and is still growing! 🌋"},wrong:"Not quite. The oldest island is farthest from the hot spot.",done:"You lined up the islands from oldest to youngest! 🏝️"},
+  Q:[{q:"Why is Kauaʻi older than the Big Island?",c:["It formed over the hot spot first, then the plate carried it away","It is bigger","It has more volcanoes"],a:0,why:"Kauaʻi formed first. The plate moved it northwest, and newer islands formed behind it."},
+     {q:"Kauaʻi is about 5 million years old. The Big Island is about 1 million. About how much older is Kauaʻi?",c:["About 4 million years","About 6 million years","About 50 million years"],a:0,math:{given:[["Kauaʻi","about 5 million years"],["Big Island","about 1 million years"]],formula:"older − younger"},hint:"Subtract: 5 − 1.",why:"5 − 1 = about 4 million years older."}]},
+ {ic:"🌋",nm:"Kīlauea",title:"Kīlauea Erupts",scene:"hi3",
+  read:`<span class="v">Kīlauea</span> on the Big Island is one of the most active volcanoes on Earth. It is a <span class="v">shield volcano</span>: wide with gentle slopes. Its lava is runny, so it flows instead of exploding. When lava reaches the ocean, it makes <b>new land</b>!`,
+  hello:"Press the buttons to watch Kīlauea erupt. 🌋",
+  task:{type:"seq",tt:"▶️ Watch Kīlauea erupt",btns:[["⛲ Lava fountains",1,"Lava shoots up in fountains! ⛲"],["🔥 Lava flows downhill",2,"Runny lava flows down the gentle slopes. 🔥"],["🌊 Lava reaches the ocean",3,"Hiss! The lava hits the sea and makes new land! 🌊"]],done:"Hawaii grows bigger with every eruption! 🌺"},
+  Q:[{q:"Kīlauea's lava is runny. So its eruptions are usually…",c:["Gentle, with lava flowing","Huge explosions","Made of ice"],a:0,why:"Runny lava lets gas escape easily, so it flows out gently instead of exploding."},
+     {q:"Which one is a shield volcano?",c:["Kīlauea","Mount St. Helens","Both"],a:0,why:"Kīlauea is a wide shield volcano. Mount St. Helens is a steep, explosive stratovolcano."}]},
+ {ic:"🌊",nm:"Next Island",title:"The Next Island",scene:"hi4",
+  read:`A new volcano is already growing under the sea, southeast of the Big Island. It used to be called Lōʻihi. Now it is named <b>Kamaʻehuakanaloa</b>. Someday, after many thousands of years, it may become an island.`,
+  hello:"The plate moves northwest. So where is the next island growing? Tap the spot! 🌊",
+  task:{type:"pick",tt:"👆 Tap where the next island is growing",zones:[["a",160,190,"Here?",0],["b",520,150,"Here?",0],["c",900,390,"Here?",1]],wrong:"Not there. The plate moves northwest, so the hot spot is now under the southeast side.",done:"Yes! The hot spot is building Kamaʻehuakanaloa to the southeast. 🌋"},
+  Q:[{q:"Why is the next island growing southeast of the Big Island?",c:["The plate moves northwest, so the hot spot is now under the southeast","The wind blows it there","The ocean is warmer there"],a:0,why:"The plate slides northwest. The hot spot stays put, so new volcanoes form to the southeast."},
+     {q:"Hawaii's volcanoes come from a hot spot. Washington's volcanoes come from…",c:["Subduction","A hot spot too","Glaciers"],a:0,why:"In Washington, the Juan de Fuca Plate sinks under North America. That's subduction."}]}]}};
+const DET={nm:"Plate Detective",ic:"🕵️",title:"Plate Detective",scene:"det",
+ read:`Every place you visited has its own plate story. Can you match each place to its story?`,
+ hello:"Detective time! 🕵️ Drag each place to its plate story.",
+ task:{type:"bins",tt:"🕵️ Match each place to its plate story",tokens:[["wa","🌲","Washington","sub"],["mn","❄️","Minnesota","rift"],["ut","🏜️","Utah","str"],["hi","🌺","Hawaii","hot"]],bins:[["sub","⬇️ Subduction","One plate sinks"],["rift","↔️ Old rift","Tried to pull apart"],["str","⛰️ Stretching","Basins & ranges"],["hot","🔥 Hot spot","Middle of a plate"]],labels:{sub:"Subduction",rift:"Old rift",str:"Stretching",hot:"Hot spot"},wrong:"Not quite. Think about what you saw on that trip!",done:"Case closed! You know four different plate stories. 🕵️"},
+ Q:[{q:"Which place has the fewest earthquakes today?",c:["Minnesota","Washington","Utah"],a:0,why:"Minnesota is in the middle of a plate, and its rift stopped 1.1 billion years ago."},
+    {q:"The Juan de Fuca Plate moves about 4 cm a year. The Pacific Plate moves about 10 cm a year. How much faster is the Pacific Plate?",c:["6 cm a year","14 cm a year","4 cm a year"],a:0,math:{given:[["Pacific","10 cm a year"],["Juan de Fuca","4 cm a year"]],formula:"faster − slower"},hint:"Subtract: 10 − 4.",why:"10 − 4 = 6 cm a year faster."}]};
+const DONE={};let DROP=null;let PK=null,STOPS=[],SI=0,QI=0,stars=0,firstTry=true;const say=mountTerra($("#fterra")),sayP=mountTerra($("#pterra"));const mp=$("#mp");
+function picker(){PK=null;F.scene=null;$("#ft").style.display="none";$("#pick").style.display="";$("#zones").innerHTML="";
+ const SIL={wa:GEO.wa,mn:GEO.mn,ut:GEO.ut,hi:Object.values(GEO.hi)};const card=(href,k,ic,nm,bl,col,extra)=>`<${href?`a href="${href}"`:"button"} class="pcard" ${k?`data-k="${k}"`:""} style="--pc:${col}">${SIL[k]?`<svg class="sil" viewBox="0 0 140 84" aria-hidden="true"><path d="${svgShape(SIL[k],140,84,6)}"/></svg>`:`<span class="pi">${ic}</span>`}<b>${nm}</b><small>${bl}</small><span class="pgo">${DONE[k]?"✅ Done · play again":extra||"Start trip ➜"}</span></${href?"a":"button"}>`;
+ $("#plist").innerHTML=card("cascadia.html","wa","🌲","Washington","The Juan de Fuca Plate, Mt. St. Helens & Mt. Rainier","#5aa0d8","Open trip ➜")+Object.entries(PLACES).map(([k,p])=>card(null,k,p.ic,p.nm,p.blurb,p.col)).join("")+card(null,"det","🕵️","Plate Detective","Match every place to its plate story","#a98bf0","Solve the case ➜");
+ $("#plist").querySelectorAll("button.pcard").forEach(b=>b.onclick=()=>{sfx.click();startTrip(b.dataset.k)});sayP("Pick a field trip! Each place has its own plate story. Finish them, then solve the Plate Detective case. 🗺️","happy")}
+function startTrip(k){PK=k;STOPS=k==="det"?[DET]:PLACES[k].stops;stars=0;$("#pick").style.display="none";$("#ft").style.display="";goStop(0);if(!APPMQ.matches)$("#ft").scrollIntoView({behavior:"smooth",block:"start"})}
+const maxStars=()=>STOPS.length*2;
+function paintStops(){$("#stops").innerHTML=`<button class="tbtn" id="back">🗺️ Trips</button>`+STOPS.map((s,i)=>`<span class="${i<SI?"done":i===SI?"now":""}"><i>${i<SI?"✅":s.ic}</i><b>${s.nm}</b></span>`).join("");$("#starN").textContent=stars;$("#starMax").textContent=maxStars();$("#back").onclick=()=>{sfx.click();picker()}}
+function vocab(){mp.querySelectorAll(".v").forEach(v=>v.onclick=()=>{const k=Object.keys(VOC).find(k=>k.toLowerCase()===v.textContent.toLowerCase());if(k){toast("📖 "+k+": "+VOC[k],"cy");speak(k+". "+VOC[k],true)}})}
+function head(){const s=STOPS[SI];return `<div class="row" style="justify-content:space-between"><span class="tag">${s.ic} ${PK==="det"?"Final case":"Stop "+(SI+1)+" of "+STOPS.length} · ${PK==="det"?"All places":PLACES[PK].nm}</span><button class="tbtn" id="rd">🔊 Read</button></div><h2 class="title">${s.title}</h2>`}
+function bindRead(t){const b=$("#rd");if(b)b.onclick=()=>speak(t,true)}
+function showScene(){if(!APPMQ.matches)$("#scene").scrollIntoView({behavior:"smooth",block:"start"})}
+function goStop(i){SI=i;QI=0;DROP=null;const s=STOPS[i];ST={};F.parts.length=0;F.scene=s.scene;$("#zones").innerHTML="";mp.classList.remove("done");paintStops();say(i===0&&PK!=="det"?PLACES[PK].hello+" "+s.hello:s.hello,"happy");
+ mp.innerHTML=head()+`<p class="read">${s.read}</p><div class="task" id="task"></div><div class="nextrow"><button class="btn" id="toQ" disabled>Questions ▶</button></div>`;
+ bindRead(s.read.replace(/<[^>]+>/g,""));vocab();$("#toQ").onclick=askQ;TASK[s.task.type](s.task);mp.scrollTop=0}
+function taskDone(msg){ST.done=true;$("#toQ").disabled=false;$("#toQ").classList.add("pulse");say(msg,"cheer");sfx.win();celebrate($("#toQ"))}
+const TASK={
+ slider(T){let reached=0,idle;$("#task").innerHTML=`<div class="tt">${T.tt}</div><input type="range" class="slide" id="sl" min="0" max="100" value="0" aria-label="${T.tt.replace(/^\S+\s/,"")}"><div class="steps4">${T.steps.map((s,i)=>`<div id="st${i}"><b>${s[0]}</b>${s[1]}</div>`).join("")}</div>`;
+  const sl=$("#sl");sl.oninput=()=>{const v=+sl.value;ST.v=Math.max(ST.v||0,v/100);if(ST.done)ST.v=v/100;F.slide=true;clearTimeout(idle);idle=setTimeout(()=>F.slide=false,600);
+   const want=v>=100?4:Math.floor(v/25);while(reached<want){$("#st"+reached).classList.add("on");say(T.steps[reached][2],"wow");sfx.pop();reached++;fShake(2);if(reached===4){ST.v=1;setTimeout(()=>taskDone(T.done),900)}}}},
+ seq(T){$("#task").innerHTML=`<div class="tt">${T.tt}</div><div class="seq">${T.btns.map((b,i)=>`<button class="btn" data-i="${i}" ${i?"disabled":""}>${b[0]}</button>`).join("")}</div>`;
+  $("#task").querySelectorAll(".seq .btn").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,B=T.btns[i];showScene();b.disabled=true;b.classList.remove("pulse");ST.stage=B[1];ST.t=performance.now()-F.t0;say(B[2],"wow");sfx.pop();fShake(3);
+   const nx=$("#task").querySelector(`.seq .btn[data-i="${i+1}"]`);if(nx)setTimeout(()=>{nx.disabled=false;nx.classList.add("pulse")},1400);else setTimeout(()=>taskDone(T.done),2600)})},
+ label(T){let got=0;ST.placed={};$("#task").innerHTML=`<div class="tt">${T.tt}</div><div class="labels">${shuffle(T.cards.slice()).map(c=>`<div class="lbl" data-drag data-k="${c[0]}" tabindex="0">${c[1]}</div>`).join("")}</div>`;
+  $("#zones").innerHTML=T.zones.map(z=>`<div class="zone" data-drop data-k="${z[0]}" style="left:${z[1]/12}%;top:${z[2]/6}%">?</div>`).join("");
+  DROP=((it,z)=>{if(!it.classList.contains("lbl")||!z.classList.contains("zone")||z.classList.contains("ok"))return;
+   if(it.dataset.k===z.dataset.k){it.classList.add("placed");z.classList.add("ok");z.textContent="✓";ST.placed[it.dataset.k]=true;sfx.good();sparkle(z);say(T.lines[it.dataset.k],"cheer");if(++got===T.cards.length)setTimeout(()=>{$("#zones").innerHTML="";taskDone(T.done)},700)}
+   else{sfx.bad();say(T.wrong,"worried")}})},
+ bins(T){let got=0;ST.pins=[];ST.placed={};$("#task").innerHTML=`<div class="tt">${T.tt}</div><div class="tokens">${T.tokens.map(t=>`<div class="tok wide" data-drag data-k="${t[0]}" data-b="${t[3]}" tabindex="0"><span>${t[1]}</span><small>${t[2]}</small></div>`).join("")}</div>
+   <div class="bins2 n${T.bins.length}">${T.bins.map(b=>`<div class="bin2" data-drop data-k="${b[0]}"><b>${b[1]}</b>${b[2]}<div class="got"></div></div>`).join("")}</div>`;
+  DROP=((it,z)=>{if(it.dataset.b===z.dataset.k){it.classList.add("placed");z.querySelector(".got").insertAdjacentHTML("beforeend",it.querySelector("span").textContent);ST.pins.push(it.dataset.k);if(T.labels)ST.placed[it.dataset.k]=T.labels[z.dataset.k];sfx.good();sparkle(z);say("Yes! "+it.querySelector("small").textContent+" goes there. ✅","cheer");if(++got===T.tokens.length)setTimeout(()=>taskDone(T.done),600)}
+   else{sfx.bad();say(T.wrong,"worried")}})},
+ pads(T){ST.pads=0;$("#task").innerHTML=`<div class="tt">${T.tt}</div><div class="tokens">${[0,1,2].map(i=>`<div class="tok" data-drag data-k="pad${i}" tabindex="0" aria-label="rubber pad">🟫</div>`).join("")}</div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn co" id="shk" disabled>📳 Shake it!</button></div>`;
+  $("#zones").innerHTML=`<div class="zone" data-drop data-k="base" style="left:${640/12}%;top:${452/6}%">Under your building</div>`;
+  DROP=((it,z)=>{if(!it.dataset.k.startsWith("pad")||z.dataset.k!=="base")return;it.classList.add("placed");ST.pads++;sfx.good();sparkle(z);say(ST.pads<3?"Pad "+ST.pads+" of 3 placed. 🟫":"All 3 pads are in! Now shake it! 📳","cheer");if(ST.pads===3){$("#zones").innerHTML="";$("#shk").disabled=false;$("#shk").classList.add("pulse")}});
+  $("#shk").onclick=()=>{showScene();$("#shk").disabled=true;$("#shk").classList.remove("pulse");ST.shakeT=performance.now()-F.t0;fShake(10);quake();sfx.rumble();sfx.hit();say("Rumble! The old building sways a lot. Yours barely moves! 🏙️","wow");setTimeout(()=>taskDone(T.done),3400)}},
+ pick(T){$("#task").innerHTML=`<div class="tt">${T.tt}</div><p class="read" style="margin:0">Tap one of the gold spots on the picture.</p>`;
+  $("#zones").innerHTML=T.zones.map(z=>`<button class="zone pickz" data-k="${z[0]}" style="left:${z[1]/12}%;top:${z[2]/6}%">${z[3]}</button>`).join("");
+  $("#zones").querySelectorAll(".pickz").forEach(b=>b.onclick=()=>{const z=T.zones.find(z=>z[0]===b.dataset.k);if(z[4]){$("#zones").innerHTML="";ST.found=true;ST.t=performance.now()-F.t0;sfx.good();fShake(4);taskDone(T.done)}else{b.disabled=true;b.classList.add("no");sfx.bad();say(T.wrong,"worried")}})}};
+function askQ(){const s=STOPS[SI],Q=s.Q[QI];firstTry=true;mp.classList.remove("done");$("#zones").innerHTML="";
+ mp.innerHTML=head()+`<div class="qcount">Question ${QI+1} of 2</div><p class="q">${Q.q}</p>${Q.math?`<div class="mathbox"><div class="given">${Q.math.given.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join("")}</div><div class="formula">${Q.math.formula}</div></div>`:""}
+  <div class="choices">${shuffle(Q.c.map((c,i)=>i)).map(i=>`<button class="choice" data-i="${i}"><span class="L"></span><span>${Q.c[i]}</span></button>`).join("")}</div>${Q.hint?`<button class="tbtn" id="hint" style="margin-top:8px">💡 Hint</button>`:""}<div class="feedback" id="fb"></div>`;
+ mp.querySelectorAll(".choice .L").forEach((l,j)=>l.textContent=LET[j]);bindRead(Q.q+" "+Q.c.join(". "));
+ if(Q.hint)$("#hint").onclick=()=>{say("💡 "+Q.hint,"happy");firstTry=false};
+ mp.querySelectorAll(".choice").forEach(b=>b.onclick=()=>pick(Q,+b.dataset.i,b));say(Q.math?"Math time! 🧮 Use the numbers in the box.":"You've got this. Pick the best answer.","happy",false);mp.scrollTop=0}
+function pick(Q,i,b){const fb=$("#fb");if(i===Q.a){mp.classList.add("done");mp.querySelectorAll(".choice").forEach(c=>{c.disabled=true;if(+c.dataset.i!==Q.a)c.classList.add("gone")});b.classList.add("right");
+  if(firstTry){stars++;addXP(10);floatText("⭐","#FFD37E","40%")}else addXP(3);paintStops();sfx.good();celebrate(b);
+  const last=SI===STOPS.length-1&&QI===1;fb.className="feedback good show";fb.innerHTML=`✅ <b>${firstTry?"Yes!":"You got it!"}</b> ${Q.why}<div class="nextrow"><button class="btn" id="nx">${QI===0?"Next question ▶":last?"Finish 🏅":"Next stop 🚌"}</button></div>`;say(Q.why,"cheer");$("#nx").onclick=next}
+ else{firstTry=false;b.classList.add("wrong");b.disabled=true;sfx.bad();fb.className="feedback bad show";fb.innerHTML=`🤔 Not quite. Try again!${Q.hint?" Tap 💡 for a hint.":""}`;say("Not quite. Read it again and try another answer. You can do it!","worried",false)}}
+function next(){if(QI===0){QI=1;askQ();return}if(SI<STOPS.length-1)whenFree(()=>goStop(SI+1));else whenFree(finish)}
+function finish(){SI=STOPS.length;paintStops();DONE[PK]=true;confetti();sfx.win();const P=PK==="det"?DET:PLACES[PK];
+ const recap=PK==="det"?[["🌲","Washington: subduction"],["❄️","Minnesota: old rift"],["🏜️","Utah: stretching crust"],["🌺","Hawaii: hot spot"]]:STOPS.map(s=>[s.ic,s.title]);
+ mp.innerHTML=`<div class="badge"><div class="bi">${PK==="det"?"🕵️":"🏅"}</div><h2 class="title">${PK==="det"?"Case closed!":P.nm+" trip complete!"}</h2><p class="read">You earned <b>${stars}</b> of ${maxStars()} stars.</p></div>
+  <div class="recap">${recap.map(r=>`<div>${r[0]} ${r[1]}</div>`).join("")}</div>
+  <div class="row" style="justify-content:center;gap:8px"><button class="btn" id="more">🗺️ Pick another trip</button><a class="btn ghost" href="index.html">🏠 Unit 8 page</a></div>`;
+ say(PK==="det"?"Amazing detective work! Plates make each place special. 🕵️":`Great trip, geologist! You explored ${P.nm}'s plate story. 🏅`,"cheer");
+ unlockCard(PK==="det"?"ft_det":P.card);if(stars===maxStars()&&PK!=="det")unlockCard("ft_star");$("#more").onclick=()=>{sfx.click();picker()}}
+kitHeader("Unit 8 · Tectonic Plates","Field Trips");makeDnD($("#ft"),(it,z)=>DROP&&DROP(it,z));fitCanvas(fcv,$("#fbox"));picker();
+
+</script>
+</body></html>
