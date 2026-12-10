@@ -1,0 +1,3441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Breakdown &amp; Beyond: Earth's Shifting Surface — Unit 9 Field Expedition</title>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne Prussian midnight & celestial brass palette */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --positive: #52d19c;
+      --on-positive: #062116;
+      --warning: #f0b865;
+      --focus: #dfaa5b;
+
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Local system font stacks (100% offline, zero external connections) */
+      --font-headline: Georgia, 'Times New Roman', Times, serif;
+      --font-body: Verdana, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      --font-label: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+      --rounded: 0.375rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.06);
+      --brass-glow: radial-gradient(circle at 85% 15%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --sky-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 15%, transparent);
+      --positive-tint: color-mix(in srgb, var(--positive) 15%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 15%, transparent);
+      --hud-glass: rgba(10, 16, 29, 0.86);
+      --scrim: rgba(10, 16, 29, 0.72);
+
+      --display-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: 1rem;
+      --label-size: 0.8125rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select { font-family: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Full-screen single-viewport shell for >= 900px */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      background-image: var(--brass-glow);
+    }
+
+    .app-shell.shake-active {
+      animation: geoShake 380ms var(--ease-out);
+    }
+    @keyframes geoShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-5px, 3px, 0); }
+      40% { transform: translate3d(5px, -3px, 0); }
+      60% { transform: translate3d(-3px, -2px, 0); }
+      80% { transform: translate3d(3px, 2px, 0); }
+    }
+
+    /* Top Observatory HUD Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container-low);
+      border-bottom: var(--hairline);
+      min-height: 54px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand-cluster {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-width: 0;
+    }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--rounded);
+      background: var(--brass-tint);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      display: grid;
+      place-items: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rank-pill {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      white-space: nowrap;
+    }
+
+    /* Stop Journey Stepper */
+    .journey-dots {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .stop-dot {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro), color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .stop-dot[data-state="active"] {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .stop-dot[data-state="done"] {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .stop-dot:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-shrink: 0;
+    }
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stat-badge .gold { color: var(--primary); font-weight: 700; }
+    .stat-badge .sky { color: var(--tertiary); font-weight: 700; }
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .icon-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+
+    /* Main Split Stage */
+    .main-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(370px, 34vw, 420px);
+      overflow: hidden;
+    }
+
+    /* Left 3D WebGL2 Viewport */
+    .viewport-pane {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      background: var(--background);
+      border-right: var(--hairline);
+      overflow: hidden;
+      user-select: none;
+    }
+
+    #gl-canvas, #hud-canvas, #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #gl-canvas { z-index: 1; cursor: grab; }
+    #gl-canvas:active { cursor: grabbing; }
+    #hud-canvas { z-index: 2; pointer-events: none; }
+    #confetti-canvas { z-index: 30; pointer-events: none; }
+
+    /* Scene Title Caption Box (museum plate) */
+    .scene-caption-box {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      z-index: 5;
+      max-width: min(360px, calc(100% - 2rem));
+      background: var(--hud-glass);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-sm) var(--space-md);
+      pointer-events: none;
+    }
+    .scene-kicker {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .scene-title {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 2px 0 0 0;
+      line-height: 1.2;
+    }
+
+    /* Telemetry Strip bottom-left of 3D scene */
+    .telemetry-strip {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      right: var(--space-md);
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      pointer-events: none;
+    }
+    .telemetry-chip {
+      background: var(--hud-glass);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.65rem;
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .telemetry-chip strong {
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .telemetry-btn {
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+
+    /* Right Control & Study Panel */
+    .study-panel {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      gap: var(--space-sm);
+      overflow-y: auto;
+    }
+
+    /* Terra Guide Card */
+    .terra-card {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      flex-shrink: 0;
+    }
+    .terra-avatar {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      display: grid;
+      place-items: center;
+    }
+    .terra-bubble {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .terra-name {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .terra-text {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Stop Phase Stepper (Read -> Lab -> Quiz) */
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+    .phase-tab {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro), color var(--dur-micro);
+    }
+    .phase-tab[aria-selected="true"] {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .phase-tab[data-done="true"] {
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .phase-tab:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Phase Content Body */
+    .phase-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      overflow-y: auto;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .btn-read {
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .btn-read:hover {
+      border-color: var(--tertiary);
+      background: var(--sky-tint);
+    }
+
+    .reading-prose {
+      font-size: 1.03rem;
+      line-height: 1.65;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    /* Tappable Vocabulary Words */
+    .vocab-btn {
+      display: inline;
+      padding: 2px 6px;
+      margin: 0 1px;
+      border-radius: var(--rounded);
+      border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      background: var(--brass-tint);
+      color: var(--on-primary-container);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: background-color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .vocab-btn:hover, .vocab-btn[aria-expanded="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .vocab-drawer {
+      background: var(--background);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: none;
+    }
+    .vocab-drawer.open { display: block; }
+    .vocab-term {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .vocab-def {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn-primary {
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: filter var(--dur-micro), transform var(--dur-micro);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-secondary {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--primary);
+    }
+
+    /* Lab Task Interactive Widgets */
+    .task-instructions {
+      font-size: 0.96rem;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Sorting & Drag-Drop shared styles */
+    .card-pool {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .drag-item {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-micro), background-color var(--dur-micro);
+    }
+    .drag-item:hover { border-color: var(--primary); }
+    .drag-item[data-selected="true"] {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .drag-item[data-placed="true"] {
+      border-color: var(--positive);
+      background: var(--positive-tint);
+      color: var(--on-surface);
+    }
+
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .drop-bin {
+      min-height: 64px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: 1.5px dashed var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: border-color var(--dur-micro), background-color var(--dur-micro);
+    }
+    .drop-bin:hover, .drop-bin.drag-over {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+    }
+    .drop-bin[data-filled="true"] {
+      border-style: solid;
+      border-color: var(--positive);
+      background: var(--positive-tint);
+    }
+    .bin-title {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+    }
+    .bin-list {
+      font-size: 0.84rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Slider task */
+    .slider-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .slider-input {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .step-markers {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .step-chip {
+      min-height: 44px;
+      padding: 4px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-chip[data-visited="true"] {
+      border-color: var(--tertiary);
+      color: var(--tertiary);
+    }
+    .step-chip[data-active="true"] {
+      border-color: var(--primary);
+      background: var(--brass-tint);
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    /* Tap-the-Scene Targets List */
+    .hotspot-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .hotspot-row {
+      min-height: 46px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    .hotspot-row[data-found="true"] {
+      border-color: var(--positive);
+      background: var(--positive-tint);
+    }
+
+    /* Sequence Ordering Task */
+    .sequence-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .seq-card {
+      min-height: 48px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .seq-num {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded);
+      background: var(--brass-tint);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.84rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .seq-text {
+      flex: 1 1 auto;
+      font-size: 0.91rem;
+      line-height: 1.35;
+    }
+    .seq-arrows {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .arrow-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .arrow-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Questions */
+    .math-box {
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--tertiary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      color: var(--on-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .math-box .formula { color: var(--primary); font-weight: 600; }
+
+    .question-text {
+      font-size: 1.03rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .choices-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .choice-btn {
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.96rem;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro), border-color var(--dur-micro);
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .choice-btn.is-correct {
+      border-color: var(--positive);
+      background: var(--positive-tint);
+    }
+    .choice-btn.is-wrong {
+      border-color: var(--error);
+      background: var(--error-tint);
+    }
+    .choice-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .feedback-banner {
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.94rem;
+      line-height: 1.45;
+      display: none;
+    }
+    .feedback-banner.visible { display: block; }
+    .feedback-banner.ok {
+      background: var(--positive-tint);
+      border: 1px solid var(--positive);
+      color: var(--on-surface);
+    }
+    .feedback-banner.hint {
+      background: var(--brass-tint);
+      border: 1px solid var(--warning);
+      color: var(--on-surface);
+    }
+
+    /* Overlay Screens: Title, Finish, Collectible Deck */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-md);
+      background: var(--scrim);
+      backdrop-filter: blur(6px);
+    }
+    .overlay-screen.active { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline-strong);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .title-hero {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .hero-heading {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 500;
+      margin: 0;
+      line-height: 1.12;
+      color: var(--on-surface);
+    }
+    .hero-heading em {
+      font-style: italic;
+      color: var(--primary);
+    }
+    .story-lede {
+      font-size: 1.0625rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .how-to-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .how-item {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .how-num {
+      font-family: var(--font-label);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .how-desc {
+      font-size: 0.9rem;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: var(--space-sm);
+    }
+    .collect-card {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .collect-card.locked { opacity: 0.42; border-style: dashed; }
+    .rarity-tag {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+    }
+    .rarity-Common { color: var(--on-surface-variant); }
+    .rarity-Rare { color: var(--tertiary); }
+    .rarity-Epic { color: var(--positive); }
+    .rarity-Legendary { color: var(--primary); }
+
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .recap-item {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      font-size: 0.92rem;
+    }
+    .recap-item strong { color: var(--primary); }
+
+    /* Responsive: Phone / Narrow Tablet (< 900px) */
+    @media (max-width: 899px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+      }
+      .main-stage {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+      .viewport-pane {
+        height: 44vh;
+        min-height: 270px;
+        border-right: none;
+        border-bottom: var(--hairline);
+      }
+      .study-panel {
+        height: auto;
+        overflow-y: visible;
+      }
+      .how-to-grid, .recap-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .brand-title { display: none; }
+    }
+
+    @media (max-width: 640px) {
+      .top-bar { flex-wrap: wrap; }
+      .journey-dots { order: 3; width: 100%; justify-content: space-between; }
+      .how-to-grid, .recap-grid, .bins-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Top Observatory HUD -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 22 9 18 21 6 21 2 9"></polygon>
+            <line x1="12" y1="2" x2="12" y2="21"></line>
+            <line x1="2" y1="9" x2="22" y2="9"></line>
+          </svg>
+        </div>
+        <span class="brand-title">Unit 9: Breakdown &amp; Beyond</span>
+        <span class="rank-pill" id="rank-pill">Rookie Rock Hound</span>
+      </div>
+
+      <nav class="journey-dots" aria-label="Expedition stops">
+        <button type="button" class="stop-dot" data-stop="0" onclick="jumpToStop(0)" aria-label="Stop 1: Frost and Fracture">1</button>
+        <button type="button" class="stop-dot" data-stop="1" onclick="jumpToStop(1)" aria-label="Stop 2: River Force">2</button>
+        <button type="button" class="stop-dot" data-stop="2" onclick="jumpToStop(2)" aria-label="Stop 3: Hidden Caverns">3</button>
+        <button type="button" class="stop-dot" data-stop="3" onclick="jumpToStop(3)" aria-label="Stop 4: Deep Geologic Time">4</button>
+        <button type="button" class="stop-dot" data-stop="4" onclick="jumpToStop(4)" aria-label="Stop 5: Living Earth">5</button>
+      </nav>
+
+      <div class="hud-stats">
+        <div class="stat-badge" aria-label="Stars earned"><span class="gold">&#9733;</span> <span id="hud-stars">0</span>/10</div>
+        <div class="stat-badge" aria-label="Experience points"><span class="sky">XP</span> <span id="hud-xp">0</span></div>
+        <button type="button" class="icon-btn" id="btn-deck" onclick="openDeckModal()" aria-label="View collectible cards">
+          <span>Cards</span> <strong id="hud-cards">0/5</strong>
+        </button>
+        <button type="button" class="icon-btn" id="btn-mute" onclick="toggleMute()" aria-pressed="false" aria-label="Toggle sound effects">
+          <span id="mute-label">Sound On</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Stage -->
+    <main class="main-stage">
+      <!-- Left: WebGL2 3D Geological Viewport -->
+      <section class="viewport-pane" aria-label="Interactive 3D Earth Science Simulation">
+        <canvas id="gl-canvas"></canvas>
+        <canvas id="hud-canvas"></canvas>
+
+        <div class="scene-caption-box">
+          <div class="scene-kicker">
+            <span id="scene-stop-num">STOP 1 OF 5</span>
+            <span>&bull;</span>
+            <span id="scene-standard">MN 9E.1.2.1.1</span>
+          </div>
+          <h1 class="scene-title" id="scene-title">Frost &amp; Fracture</h1>
+        </div>
+
+        <div class="telemetry-strip">
+          <div class="telemetry-chip" id="telemetry-readout">
+            <span>Mode:</span> <strong>Drag scene to orbit 3D terrain</strong>
+          </div>
+          <button type="button" class="telemetry-chip telemetry-btn" onclick="resetCamera()" aria-label="Reset 3D camera view">
+            <span>Reset View</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Study & Interactive Lab Panel -->
+      <aside class="study-panel" aria-label="Field guide and tasks">
+        <!-- Terra Animated Guide Character -->
+        <div class="terra-card">
+          <div class="terra-avatar" id="terra-avatar" aria-hidden="true">
+            <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="34" r="22" fill="var(--surface-container-high)" stroke="var(--primary)" stroke-width="2"/>
+              <path d="M15 27 C16 14, 48 14, 49 27 Z" fill="var(--primary)"/>
+              <rect x="13" y="25" width="38" height="5" rx="2.5" fill="var(--on-primary-container)"/>
+              <rect x="20" y="20" width="24" height="6" rx="3" fill="var(--background)" stroke="var(--tertiary)" stroke-width="1.5"/>
+              <circle cx="27" cy="23" r="1.6" fill="var(--tertiary)">
+                <animate attributeName="opacity" values="1;0.3;1" dur="2.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="37" cy="23" r="1.6" fill="var(--tertiary)">
+                <animate attributeName="opacity" values="1;0.3;1" dur="2.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle cx="25" cy="38" r="2.6" fill="var(--on-surface)"/>
+              <circle cx="39" cy="38" r="2.6" fill="var(--on-surface)"/>
+              <path id="terra-mouth" d="M26 46 Q32 51 38 46" stroke="var(--positive)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div class="terra-bubble">
+            <div class="terra-name">Terra &bull; Field Guide</div>
+            <p class="terra-text" id="terra-speech">Welcome! Tap the gold vocabulary words, then unlock the 3D lab.</p>
+          </div>
+        </div>
+
+        <!-- 3-Part Phase Tabs -->
+        <div class="phase-tabs" role="tablist" aria-label="Stop steps">
+          <button type="button" class="phase-tab" id="tab-read" role="tab" aria-selected="true" onclick="setPhase('read')">1. Read</button>
+          <button type="button" class="phase-tab" id="tab-task" role="tab" aria-selected="false" onclick="setPhase('task')">2. Lab Task</button>
+          <button type="button" class="phase-tab" id="tab-quiz" role="tab" aria-selected="false" onclick="setPhase('quiz')" disabled>3. Check</button>
+        </div>
+
+        <!-- Active Phase Container -->
+        <div class="phase-body" id="phase-body">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Title Screen Overlay -->
+  <section class="overlay-screen active" id="title-screen" aria-modal="true" role="dialog" aria-labelledby="main-game-title">
+    <div class="modal-card">
+      <div class="scene-kicker">UNIT 9 FIELD EXPEDITION &bull; MINNESOTA 9E &amp; 9L SCIENCE STANDARDS</div>
+      <div class="title-hero">
+        <div style="flex:1 1 320px;">
+          <h1 class="hero-heading" id="main-game-title">Breakdown &amp; <em>Beyond</em></h1>
+          <p class="story-lede" style="margin-top:8px;">
+            Follow water, ice, gravity, and ancient life as they break rock, carve canyons, and shelter Earth's coastlines.
+          </p>
+        </div>
+      </div>
+
+      <div class="how-to-grid">
+        <div class="how-item">
+          <span class="how-num">01 &bull; READ</span>
+          <p class="how-desc">Read short field notes and tap gold words to hear definitions.</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">02 &bull; EXPLORE 3D</span>
+          <p class="how-desc">Control real-time 3D geology labs to unlock questions.</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">03 &bull; SOLVE</span>
+          <p class="how-desc">Answer 2 questions with math hints. No timers, retry freely.</p>
+        </div>
+        <div class="how-item">
+          <span class="how-num">04 &bull; COLLECT</span>
+          <p class="how-desc">Earn stars, XP ranks, and 5 geologic specimen cards.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <span style="font-family:var(--font-label);font-size:0.8rem;color:var(--on-surface-variant);">
+          100% offline &bull; Nothing saved &bull; IEP &amp; Honors friendly
+        </span>
+        <button type="button" class="btn-primary" id="btn-start-game" onclick="startGame()">
+          Start Expedition &rarr;
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finish Screen Overlay -->
+  <section class="overlay-screen" id="finish-screen" aria-modal="true" role="dialog" aria-labelledby="finish-title">
+    <div class="modal-card">
+      <div class="scene-kicker">EXPEDITION COMPLETE &bull; MUSEUM FIELD REPORT</div>
+      <h2 class="hero-heading" id="finish-title">Badge Earned: <em id="final-badge-name">Master Earth Scientist</em></h2>
+      <p class="story-lede" id="final-stats-line">You earned 10/10 Stars and 550 XP across all 5 stops!</p>
+
+      <div class="section-label">6 Key Ideas From Unit 9</div>
+      <div class="recap-grid">
+        <div class="recap-item"><strong>1. Physical Weathering:</strong> Freezing water expands by 9% in cracks and splits solid rock without changing its minerals.</div>
+        <div class="recap-item"><strong>2. Chemical Weathering:</strong> Weak acid rain dissolves limestone and rusts iron into new minerals.</div>
+        <div class="recap-item"><strong>3. Slope &amp; Erosion:</strong> Steep slopes speed up rivers to erode boulders; flat land slows water for deposition.</div>
+        <div class="recap-item"><strong>4. Karst &amp; Caves:</strong> Acidic groundwater carves limestone caverns and drips calcite into rock towers.</div>
+        <div class="recap-item"><strong>5. Geologic Time:</strong> Over millions of years, rivers carve deep canyons, build deltas, and glaciers scrape valleys.</div>
+        <div class="recap-item"><strong>6. Living Earth:</strong> Cyanobacteria added oxygen to Earth's air, and coral reefs absorb wave energy to protect coasts.</div>
+      </div>
+
+      <div class="section-label">Specimen Deck Collected</div>
+      <div class="cards-grid" id="finish-cards-grid"></div>
+
+      <div style="display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="btn-secondary" onclick="goHome()">Title Screen</button>
+        <button type="button" class="btn-primary" onclick="playAgain()">Play Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Collectible Cards Modal -->
+  <section class="overlay-screen" id="deck-screen" aria-modal="true" role="dialog" aria-labelledby="deck-title">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="section-header-row">
+        <div>
+          <div class="scene-kicker">FIELD COLLECTION</div>
+          <h2 class="hero-heading" id="deck-title" style="font-size:1.5rem;">Geological Specimen Deck</h2>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeDeckModal()">Close</button>
+      </div>
+      <div class="cards-grid" id="modal-cards-grid"></div>
+    </div>
+  </section>
+
+  <script>
+    /* =========================================================================
+       1. GAME DATA (Backtick template literals for safe apostrophes/quotes)
+       ========================================================================= */
+    const STOPS = [
+      {
+        id: 0,
+        title: `Frost & Fracture`,
+        standard: `MN 9E.1.2.1.1`,
+        reading: `Water seeps into tiny rock cracks. When water freezes, it expands and splits stone apart. This {physical weathering} breaks rock into smaller pieces. {Chemical weathering} changes rock into brand new {minerals}.`,
+        vocab: {
+          'physical weathering': {
+            term: `Physical Weathering`,
+            def: `Breaking rock into smaller pieces without changing what minerals it is made of.`
+          },
+          'chemical weathering': {
+            term: `Chemical Weathering`,
+            def: `Changing rock into new minerals through chemical reactions like rusting or dissolving.`
+          },
+          'minerals': {
+            term: `Minerals`,
+            def: `Natural, non-living solid crystals that make up rocks.`
+          }
+        },
+        taskType: `sort`,
+        taskInstruction: `Sort all 4 field clues into Physical or Chemical Weathering. (Drag, or tap a clue then tap a bin.)`,
+        bins: [
+          { id: `phys`, label: `Physical Weathering` },
+          { id: `chem`, label: `Chemical Weathering` }
+        ],
+        sortItems: [
+          { id: `s1`, text: `Water freezing inside a granite crack`, bin: `phys`, effect: `frost` },
+          { id: `s2`, text: `Boulder shattering into pebbles and sand`, bin: `phys`, effect: `shatter` },
+          { id: `s3`, text: `Iron in rock turning into orange rust`, bin: `chem`, effect: `rust` },
+          { id: `s4`, text: `Acid rain dissolving limestone surface`, bin: `chem`, effect: `dissolve` }
+        ],
+        questions: [
+          {
+            prompt: `Why does freezing water break solid granite apart?`,
+            math: null,
+            choices: [
+              `Water expands by about 9% when it freezes into ice.`,
+              `Ice melts granite into liquid magma.`,
+              `Cold wind blows heavy boulders uphill.`
+            ],
+            correct: 0,
+            hint: `Think about what happens to a sealed water bottle left in a freezer.`,
+            explain: `Freezing water expands outward with huge force, widening rock cracks cycle after cycle.`
+          },
+          {
+            prompt: `Water expands by 9% when it freezes. A rock crack holds 100 mL of water. How much space does the ice need?`,
+            math: {
+              given: `Water = 100 mL, Expansion = 9% (0.09)`,
+              formula: `Ice Volume = Water + (Water × 0.09)`,
+              hint: `100 × 0.09 = 9 mL. Now add 9 mL to 100 mL.`
+            },
+            choices: [`109 mL`, `91 mL`, `190 mL`],
+            correct: 0,
+            hint: `Ice takes up MORE space than liquid water, so add 9 to 100.`,
+            explain: `100 + 9 = 109 mL. That extra 9 mL pushes hard against the granite crack walls.`
+          }
+        ],
+        card: {
+          name: `Frost-Split Granite`,
+          rarity: `Common`,
+          note: `Ice wedging breaks mountain peaks into sharp talus slopes.`
+        },
+        labels3D: [
+          { text: `Ice Wedge (+9% Vol)`, pos: [0.0, 0.95, 0.15] },
+          { text: `Oxidized Iron Seam`, pos: [1.35, 0.55, -0.35] },
+          { text: `Broken Talus Pebbles`, pos: [-1.15, 0.25, 0.65] }
+        ]
+      },
+      {
+        id: 1,
+        title: `River Force`,
+        standard: `MN 9E.1.2.1.1 • 9E.3.1.1.2`,
+        reading: `Gravity pulls river water downhill across the land. Steep {slope} makes water flow fast and cause strong {erosion}. When rivers reach flat land, water slows and {deposition} begins. Heavy boulders drop first, while fine {sediment} travels far.`,
+        vocab: {
+          'slope': {
+            term: `Slope`,
+            def: `How steep a hill or riverbed is from top to bottom.`
+          },
+          'erosion': {
+            term: `Erosion`,
+            def: `Moving weathered rock, sand, and soil from one place to another.`
+          },
+          'deposition': {
+            term: `Deposition`,
+            def: `Dropping sediment in a new place when water or wind slows down.`
+          },
+          'sediment': {
+            term: `Sediment`,
+            def: `Loose pieces of rock, gravel, sand, silt, or clay.`
+          }
+        },
+        taskType: `slider`,
+        taskInstruction: `Test all 4 river slopes in the 3D simulator, then leave it at Step 4 (30° Steep Gorge) to unlock the questions.`,
+        sliderSteps: [
+          { step: 1, label: `1° Flat Plain`, speed: `0.4 m/s`, load: `Fine Silt & Deposition` },
+          { step: 2, label: `5° Gentle Valley`, speed: `1.5 m/s`, load: `Sand Ripples Moving` },
+          { step: 3, label: `15° Foothill Rapids`, speed: `3.4 m/s`, load: `Gravel & Cobbles` },
+          { step: 4, label: `30° Steep Gorge`, speed: `6.2 m/s`, load: `Heavy Boulders Eroding` }
+        ],
+        questions: [
+          {
+            prompt: `Where does a river drop its heaviest boulders first?`,
+            math: null,
+            choices: [
+              `Where the slope flattens and the water slows down.`,
+              `At the top of a steep waterfall.`,
+              `Only in the middle of the deep ocean.`
+            ],
+            correct: 0,
+            hint: `Heavy rocks need fast, energetic water to stay moving.`,
+            explain: `When a river reaches flatter ground, it loses energy and drops the heaviest rocks first.`
+          },
+          {
+            prompt: `A stream moves 120 kg of sand per hour on a gentle slope. On a steep slope, it moves 3 times more. How much sand moves in 2 hours on the steep slope?`,
+            math: {
+              given: `Base = 120 kg/hr, Steep Factor = 3×, Time = 2 hr`,
+              formula: `Total Sand = (Base × 3) × Time`,
+              hint: `First find 120 × 3 = 360 kg/hr. Then multiply by 2 hours.`
+            },
+            choices: [`720 kg`, `360 kg`, `240 kg`],
+            correct: 0,
+            hint: `Multiply 120 by 3 to get the steep rate, then multiply by 2 hours.`,
+            explain: `At 360 kg/hr for 2 hours, the fast steep stream erodes 720 kg of sand.`
+          }
+        ],
+        card: {
+          name: `Canyon Current`,
+          rarity: `Rare`,
+          note: `Steep water velocity turns a gentle stream into a boulder mover.`
+        },
+        labels3D: [
+          { text: `Steep Erosion Zone`, pos: [-0.8, 1.05, -0.9] },
+          { text: `Sediment Plume`, pos: [0.15, 0.25, 0.2] },
+          { text: `Sandbar Deposition`, pos: [0.95, 0.12, 1.05] }
+        ]
+      },
+      {
+        id: 2,
+        title: `Hidden Caverns`,
+        standard: `MN 9E.4.2.1.1`,
+        reading: `Rainwater mixes with carbon dioxide to form weak acid. This {acid rain} slowly dissolves underground {limestone} rock. Over millennia, hollow caves and {groundwater} aquifers open up. Dripping mineral water then builds stone towers inside this {karst} world.`,
+        vocab: {
+          'acid rain': {
+            term: `Acid Rain`,
+            def: `Rainwater made slightly acidic by dissolved gases like carbon dioxide.`
+          },
+          'limestone': {
+            term: `Limestone`,
+            def: `A common sedimentary rock made of calcite that dissolves easily in weak acid.`
+          },
+          'groundwater': {
+            term: `Groundwater`,
+            def: `Fresh water stored underground inside soil pores and rock cracks.`
+          },
+          'karst': {
+            term: `Karst`,
+            def: `A landscape with underground caves, springs, and sinkholes formed by dissolving rock.`
+          }
+        },
+        taskType: `hotspot`,
+        taskInstruction: `Find and tap all 3 cavern zones directly in the 3D scene (or tap the checklist buttons below).`,
+        hotspots: [
+          { id: `soil`, name: `Topsoil Acid Zone`, desc: `Rain picks up CO₂ from soil here.`, pos: [-1.0, 1.35, -0.3] },
+          { id: `ceiling`, name: `Dissolving Cave Ceiling`, desc: `Acidic groundwater carves limestone.`, pos: [0.2, 0.85, -0.1] },
+          { id: `stalagmite`, name: `Calcite Stalagmite`, desc: `Minerals drip and rebuild solid stone.`, pos: [0.85, -0.15, 0.45] }
+        ],
+        questions: [
+          {
+            prompt: `Why do big underground caves usually form in limestone instead of granite?`,
+            math: null,
+            choices: [
+              `Limestone dissolves easily in weak acidic groundwater.`,
+              `Granite floats away on underground lakes.`,
+              `Limestone melts from warm sunlight underground.`
+            ],
+            correct: 0,
+            hint: `Think about which rock chemically reacts with weak carbonic acid.`,
+            explain: `Limestone contains calcite, which reacts chemically with acidic groundwater and dissolves away.`
+          },
+          {
+            prompt: `Acidic groundwater dissolves 2 mm of limestone each year. How many centimeters (cm) wide will a crack grow in 50 years? (10 mm = 1 cm)`,
+            math: {
+              given: `Rate = 2 mm/yr, Time = 50 yr, 10 mm = 1 cm`,
+              formula: `Width (cm) = (Rate × Time) ÷ 10`,
+              hint: `First find 2 × 50 = 100 mm. Then divide 100 by 10 to convert to cm.`
+            },
+            choices: [`10 cm`, `100 cm`, `25 cm`],
+            correct: 0,
+            hint: `Don't forget the last step: divide millimeters by 10 to get centimeters!`,
+            explain: `2 × 50 = 100 mm of rock dissolved, and 100 ÷ 10 equals 10 cm.`
+          }
+        ],
+        card: {
+          name: `Karst Crystal Cavern`,
+          rarity: `Rare`,
+          note: `Weak carbonic acid carves cathedrals of stone beneath our feet.`
+        },
+        labels3D: [
+          { text: `Topsoil CO₂ Zone`, pos: [-1.0, 1.35, -0.3] },
+          { text: `Limestone Vault`, pos: [0.2, 0.85, -0.1] },
+          { text: `Aquifer & Stalagmite`, pos: [0.85, -0.15, 0.45] }
+        ]
+      },
+      {
+        id: 3,
+        title: `Deep Geologic Time`,
+        standard: `MN 9E.3.1.1.2 • 9E.2.1.1.2`,
+        reading: `Erosion reshapes whole continents over vast {geologic time}. Rivers carve deep canyons through stacked rock {strata}. Where rivers meet the ocean, dropped silt builds wide {deltas}. Heavy ice {glaciers} also scrape deep U-shaped valleys across Earth.`,
+        vocab: {
+          'geologic time': {
+            term: `Geologic Time`,
+            def: `Earth's vast calendar spanning millions and billions of years.`
+          },
+          'strata': {
+            term: `Strata`,
+            def: `Horizontal layers of sedimentary rock stacked over time, oldest on the bottom.`
+          },
+          'deltas': {
+            term: `River Delta`,
+            def: `A fan-shaped landform built where a river slows down and drops silt into still water.`
+          },
+          'glaciers': {
+            term: `Glaciers`,
+            def: `Massive, slow-moving rivers of ice that scrape and carve U-shaped valleys.`
+          }
+        },
+        taskType: `sequence`,
+        taskInstruction: `Put the 4 Grand Canyon & Delta stages in order from 1 (Oldest) to 4 (Newest), then click Verify Timeline.`,
+        correctSequence: [
+          `Ancient seas deposit flat layers of sand and mud (strata).`,
+          `Tectonic forces slowly lift the rock layers high into a plateau.`,
+          `A river carves downward for millions of years, cutting a canyon.`,
+          `Eroded silt reaches the sea and builds a wide river delta.`
+        ],
+        questions: [
+          {
+            prompt: `Which evidence helps geologists read Earth's past in canyon walls?`,
+            math: null,
+            choices: [
+              `Stacked rock strata and the fossils trapped inside them.`,
+              `Only the color of the river water on one day.`,
+              `Clouds passing above the canyon rim.`
+            ],
+            correct: 0,
+            hint: `Older layers sit near the bottom, and newer layers rest near the top.`,
+            explain: `Rock strata and fossils act like pages in a history book of ancient climates and life.`
+          },
+          {
+            prompt: `The Grand Canyon is 1,600 meters deep. If the river carved 0.32 meters every 1,000 years, how many thousand years did carving take?`,
+            math: {
+              given: `Depth = 1,600 m, Rate = 0.32 m per 1,000 yrs`,
+              formula: `Intervals = Depth ÷ Rate`,
+              hint: `1,600 ÷ 0.32 is the same as 160,000 ÷ 32. Try 32 × 5 = 160!`
+            },
+            choices: [
+              `5,000 thousand years (5 million years)`,
+              `500 thousand years`,
+              `50 thousand years`
+            ],
+            correct: 0,
+            hint: `Since 160 ÷ 32 = 5, then 160,000 ÷ 32 = 5,000 intervals of 1,000 years.`,
+            explain: `1,600 ÷ 0.32 = 5,000 intervals of 1,000 years, or 5 million years of steady erosion!`
+          }
+        ],
+        card: {
+          name: `Stratified Canyon Rim`,
+          rarity: `Epic`,
+          note: `Two billion years of Earth history carved open by water and time.`
+        },
+        labels3D: [
+          { text: `Upper Sandstone Strata`, pos: [-1.1, 1.15, -0.4] },
+          { text: `2-Billion-Yr Gorge`, pos: [0.0, 0.25, 0.1] },
+          { text: `Coastal Delta Fan`, pos: [1.15, 0.08, 1.05] }
+        ]
+      },
+      {
+        id: 4,
+        title: `Living Earth & Coasts`,
+        standard: `MN 9L.3.2.1.3 • 9L.4.1.1.3 • 9E.4.2.2.1`,
+        reading: `Earth's four {spheres} constantly interact and shape one another. Ancient {cyanobacteria} made oxygen through {photosynthesis} and changed Earth's air. Today, living {coral reefs} shelter beaches from crashing ocean waves. When warming seas harm reefs, coastal erosion speeds up.`,
+        vocab: {
+          'spheres': {
+            term: `Earth's Spheres`,
+            def: `The four connected parts of Earth: geosphere (rock), hydrosphere (water), atmosphere (air), and biosphere (life).`
+          },
+          'cyanobacteria': {
+            term: `Cyanobacteria`,
+            def: `Tiny ancient microbes that used sunlight to release Earth's first oxygen.`
+          },
+          'photosynthesis': {
+            term: `Photosynthesis`,
+            def: `The process where plants and microbes use sunlight, water, and carbon dioxide to make food and oxygen.`
+          },
+          'coral reefs': {
+            term: `Coral Reefs`,
+            def: `Living limestone structures in warm shallow seas that absorb wave energy and protect shores.`
+          }
+        },
+        taskType: `match`,
+        taskInstruction: `Match all 4 processes to the Earth sphere pairs they connect. (Drag, or tap process then tap target.)`,
+        matchItems: [
+          { id: `m1`, text: `Cyanobacteria releasing O₂ gas`, target: `bio-atmo` },
+          { id: `m2`, text: `Coral reef blocking ocean waves`, target: `bio-hydro` },
+          { id: `m3`, text: `Waves wearing down sandy beach`, target: `hydro-geo` },
+          { id: `m4`, text: `Plant roots holding coastal soil`, target: `bio-geo` }
+        ],
+        matchTargets: [
+          { id: `bio-atmo`, label: `Biosphere → Atmosphere` },
+          { id: `bio-hydro`, label: `Biosphere → Hydrosphere` },
+          { id: `hydro-geo`, label: `Hydrosphere → Geosphere` },
+          { id: `bio-geo`, label: `Biosphere → Geosphere` }
+        ],
+        questions: [
+          {
+            prompt: `How did ancient cyanobacteria change Earth's atmosphere and rocks?`,
+            math: null,
+            choices: [
+              `They made oxygen, rusting ocean iron and making air breathable.`,
+              `They froze every ocean into solid ice forever.`,
+              `They turned the sky into solid granite.`
+            ],
+            correct: 0,
+            hint: `Photosynthesis releases oxygen gas into the water and air.`,
+            explain: `Oxygen from cyanobacteria reacted with dissolved iron to form banded iron rocks and built our oxygen-rich sky.`
+          },
+          {
+            prompt: `Ocean waves hit a reef with 100 units of energy. A healthy coral reef absorbs 85% of that energy. How many units reach the beach?`,
+            math: {
+              given: `Wave Energy = 100 units, Absorbed by Reef = 85%`,
+              formula: `Beach Energy = Total − (Total × 0.85)`,
+              hint: `85% of 100 is 85 units. Subtract 85 from 100.`
+            },
+            choices: [`15 units`, `85 units`, `185 units`],
+            correct: 0,
+            hint: `Subtract the absorbed 85 units from the starting 100 units.`,
+            explain: `100 − 85 = 15 units. Healthy coral reefs act as living breakwaters that slow beach erosion.`
+          }
+        ],
+        card: {
+          name: `Living Reef Guardian`,
+          rarity: `Legendary`,
+          note: `Life, water, rock, and air work as one connected planetary system.`
+        },
+        labels3D: [
+          { text: `Oxygen Bubbles (O₂)`, pos: [-0.85, 0.35, 0.35] },
+          { text: `Coral Reef Wavebreak`, pos: [0.15, 0.08, 0.45] },
+          { text: `Protected Biosphere Shore`, pos: [1.15, 0.45, -0.75] }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       2. IN-MEMORY STATE (Zero persistence, resets when tab closes)
+       ========================================================================= */
+    const state = {
+      started: false,
+      currentStop: 0,
+      phase: `read`, // 'read' | 'task' | 'quiz'
+      stars: 0,
+      xp: 0,
+      muted: false,
+      reducedMotion: window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,
+      stopStatus: STOPS.map(() => ({
+        readDone: false,
+        taskDone: false,
+        quizDone: false,
+        qIndex: 0,
+        qWrongAttempted: [false, false],
+        cardEarned: false
+      })),
+      // Task-specific states
+      sortSelected: null,
+      sortPlaced: {}, // itemId -> binId
+      sliderStep: 1,
+      sliderVisited: { 1: true },
+      hotspotsFound: {}, // hotspotId -> true
+      seqOrder: [2, 0, 3, 1], // shuffled indices for Stop 4
+      matchSelected: null,
+      matchPlaced: {}, // itemId -> targetId
+      // Visual shader controls
+      camYaw: 0.42,
+      camPitch: 0.42,
+      camDist: 4.3,
+      dragging: false,
+      lastPointerX: 0,
+      lastPointerY: 0,
+      pointerDownX: 0,
+      pointerDownY: 0,
+      paramA: 0.35,
+      paramB: 0.0,
+      highlightPos: null,
+      highlightTimer: 0
+    };
+
+    /* =========================================================================
+       3. WEB AUDIO API PROCEDURAL SOUND EFFECTS
+       ========================================================================= */
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (state.muted) return null;
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === `suspended`) {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      if (type === `click`) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = `sine`;
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === `correct`) {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = `triangle`;
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+          gain.gain.setValueAtTime(0.11, now + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.07);
+          osc.stop(now + i * 0.07 + 0.26);
+        });
+      } else if (type === `wrong`) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = `sawtooth`;
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(175, now + 0.18);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      } else if (type === `rumble`) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = `triangle`;
+        osc.frequency.setValueAtTime(95, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.35);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } else if (type === `fanfare`) {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = `triangle`;
+          osc.frequency.setValueAtTime(freq, now + i * 0.09);
+          gain.gain.setValueAtTime(0.12, now + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.4);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.09);
+          osc.stop(now + i * 0.09 + 0.42);
+        });
+      }
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      const btn = document.getElementById(`btn-mute`);
+      const lbl = document.getElementById(`mute-label`);
+      if (btn) btn.setAttribute(`aria-pressed`, String(state.muted));
+      if (lbl) lbl.textContent = state.muted ? `Muted` : `Sound On`;
+      if (!state.muted) playSound(`click`);
+    }
+
+    function speakText(text) {
+      if (!(`speechSynthesis` in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = text.replace(/[{}]/g, ``);
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 0.96;
+        utter.pitch = 1.02;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech errors in restricted sandboxes
+      }
+    }
+
+    /* =========================================================================
+       4. TERRA SPEECH, SCREEN SHAKE & CONFETTI
+       ========================================================================= */
+    function setTerraSpeech(msg, mood) {
+      const el = document.getElementById(`terra-speech`);
+      if (el) el.textContent = msg;
+      const mouth = document.getElementById(`terra-mouth`);
+      if (mouth) {
+        if (mood === `happy`) mouth.setAttribute(`d`, `M25 45 Q32 53 39 45`);
+        else if (mood === `think`) mouth.setAttribute(`d`, `M27 47 Q32 45 37 47`);
+        else mouth.setAttribute(`d`, `M26 46 Q32 50 38 46`);
+      }
+    }
+
+    function triggerShake() {
+      if (state.reducedMotion) return;
+      const shell = document.getElementById(`app-shell`);
+      if (!shell) return;
+      shell.classList.remove(`shake-active`);
+      void shell.offsetWidth;
+      shell.classList.add(`shake-active`);
+    }
+
+    const confettiPieces = [];
+    function launchConfetti(count) {
+      if (state.reducedMotion) return;
+      const c = document.getElementById(`confetti-canvas`);
+      if (!c) return;
+      const colors = [`#dfaa5b`, `#7cc4e8`, `#52d19c`, `#f2ece1`, `#e07a5f`];
+      for (let i = 0; i < count; i++) {
+        confettiPieces.push({
+          x: c.width * (0.25 + Math.random() * 0.5),
+          y: c.height * 0.35,
+          vx: (Math.random() - 0.5) * 11,
+          vy: -Math.random() * 10 - 3,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.25,
+          color: colors[i % colors.length],
+          life: 1.0
+        });
+      }
+    }
+
+    function updateAndDrawConfetti() {
+      const c = document.getElementById(`confetti-canvas`);
+      if (!c) return;
+      if (c.width !== window.innerWidth || c.height !== window.innerHeight) {
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+      }
+      const ctx = c.getContext(`2d`);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, c.width, c.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vr;
+        p.life -= 0.012;
+        if (p.life <= 0 || p.y > c.height + 20) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       5. WEBGL2 3D RAYMARCHING TERRAIN, WATER, CAVE & CORAL ENGINE
+       ========================================================================= */
+    const VS_SRC = `#version 300 es
+      in vec2 aPos;
+      out vec2 vUv;
+      void main() {
+        vUv = aPos * 0.5 + 0.5;
+        gl_Position = vec4(aPos, 0.0, 1.0);
+      }
+    `;
+
+    const FS_SRC = `#version 300 es
+      precision highp float;
+
+      in vec2 vUv;
+      out vec4 fragColor;
+
+      uniform vec2 uRes;
+      uniform float uTime;
+      uniform int uScene;
+      uniform float uParamA;
+      uniform float uParamB;
+      uniform vec3 uCamPos;
+      uniform vec3 uCamTarget;
+      uniform vec3 uHighlightPos;
+      uniform float uHighlightStrength;
+
+      // Fast deterministic hash & multi-octave 2D/3D noise
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise2(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 5; i++) {
+          v += a * noise2(p);
+          p = m * p * 2.03 + vec2(13.1, 7.7);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      float ridgeFbm(vec2 p) {
+        float v = 0.0;
+        float a = 0.5;
+        mat2 m = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) {
+          float n = 1.0 - abs(noise2(p) * 2.0 - 1.0);
+          v += a * n * n;
+          p = m * p * 2.07 + vec2(5.2, 9.1);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      float smin(float a, float b, float k) {
+        float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+        return mix(b, a, h) - k * h * (1.0 - h);
+      }
+
+      // Scene-specific height / SDF evaluators returning vec2(dist, matId)
+      // matId: 0=granite/rock, 1=snow/ice, 2=strata/sandstone, 3=grass/soil, 4=sand, 5=coral, 6=rust/calcite
+      vec2 mapScene(vec3 p) {
+        // Title screen: sweeping alpine canyon + turquoise bay
+        if (uScene < 0) {
+          float mountain = ridgeFbm(p.xz * 0.48 + vec2(1.2, 0.5)) * 1.85;
+          float valley = exp(-pow(p.x + sin(p.z * 0.7) * 0.65, 2.0) * 1.4) * 1.15;
+          float h = mountain - valley - 0.15 + fbm(p.xz * 2.4) * 0.14;
+          float mat = (h > 1.05) ? 1.0 : (h < 0.05 ? 4.0 : 2.0);
+          return vec2((p.y - h) * 0.62, mat);
+        }
+
+        // Stop 1: Frost & Fracture (Granite Peak + Splitting Crack + Ice Wedge + Oxidized Seam)
+        if (uScene == 0) {
+          float baseH = fbm(p.xz * 0.65) * 0.55 - 0.25;
+          // Central jagged granite boulder mass
+          vec3 q = p - vec3(0.0, 0.42, 0.0);
+          float crackGap = 0.04 + uParamA * 0.16;
+          float splitPlane = abs(q.x + sin(q.z * 2.5) * 0.08);
+          float rockNoise = fbm(p.xz * 2.2 + p.y * 1.3) * 0.28 + ridgeFbm(p.xz * 1.1) * 0.18;
+          float boulder = length(q * vec3(0.75, 1.1, 0.85)) - 1.05 - rockNoise * 0.45;
+          // Carve physical frost-wedged crack
+          float wedge = max(boulder, crackGap - splitPlane);
+          float dRock = max(boulder, -(splitPlane - crackGap));
+          dRock = smin(dRock, p.y - baseH, 0.25);
+
+          // Ice wedge nestled in the crack
+          float iceH = 0.92 + uParamA * 0.25 - abs(q.z) * 0.3;
+          float dIce = max(splitPlane - (crackGap + 0.025), max(p.y - iceH, -p.y + 0.05));
+          dIce = max(dIce, abs(q.z) - 0.78);
+
+          if (dIce < dRock) return vec2(dIce * 0.75, 1.0);
+          // Rust seam on right side when chemical weathering is active
+          float mat = 0.0;
+          if (p.x > 0.75 && p.y > 0.15 && uParamB > 0.2) mat = 6.0;
+          else if (p.y > 1.02 + fbm(p.xz * 3.0) * 0.15) mat = 1.0;
+          return vec2(dRock * 0.65, mat);
+        }
+
+        // Stop 2: River Force (Dynamic slope tilt + carved channel + sandbars)
+        if (uScene == 1) {
+          float slope = mix(0.03, 0.52, uParamA);
+          float riverX = sin(p.z * 0.85) * 0.55;
+          float distRiver = abs(p.x - riverX);
+          float channel = smoothstep(0.95, 0.18, distRiver) * (0.45 + uParamA * 0.45);
+          float banks = ridgeFbm(p.xz * 0.85 + vec2(2.3, 1.1)) * 1.15;
+          float sandbar = smoothstep(0.45, 0.0, abs(p.x - riverX - 0.45)) * (1.0 - uParamA) * 0.22;
+          float tiltedFloor = -p.z * slope;
+          float h = tiltedFloor + banks * smoothstep(0.25, 1.4, distRiver) - channel + sandbar + fbm(p.xz * 2.5) * 0.08;
+          float mat = (distRiver < 0.75) ? 4.0 : (h - tiltedFloor > 0.7 ? 0.0 : 2.0);
+          return vec2((p.y - h) * 0.55, mat);
+        }
+
+        // Stop 3: Hidden Caverns (Karst Cross-Section with Stalactites, Stalagmites & Skylight)
+        if (uScene == 2) {
+          // Outer terrain hill cut open on +Z side so viewer sees inside!
+          float hill = 1.25 + fbm(p.xz * 0.75) * 0.45;
+          float dTop = p.y - hill;
+          // Cavern hollow interior
+          vec3 c = p - vec3(0.05, 0.35, 0.0);
+          float cavity = length(c * vec3(0.68, 1.15, 0.78)) - 1.12 + fbm(p.xz * 1.9 + p.y) * 0.22;
+          // Front cutaway plane so inside of cave is visible like a museum diorama
+          float cutFront = p.z - 0.75;
+          float dRock = max(dTop, -cavity);
+          // Carve skylight shaft at top left for sunbeam
+          float skylight = length(p.xz - vec2(-0.45, -0.2)) - 0.28;
+          dRock = max(dRock, -skylight);
+
+          // Stalactites hanging & stalagmites rising
+          float dStal = 1e5;
+          vec2 st1 = p.xz - vec2(0.85, 0.35);
+          float hStalag = 0.65 - length(st1) * 3.1 + fbm(p.xy * 6.0) * 0.05;
+          float dStalag = max(p.y - hStalag, -p.y - 0.4);
+          dStal = min(dStal, dStalag);
+
+          vec2 st2 = p.xz - vec2(0.2, -0.15);
+          float hStalac = 0.55 + length(st2) * 3.4 - fbm(p.xy * 6.0) * 0.04;
+          float dStalac = max(hStalac - p.y, p.y - 1.35);
+          dStal = min(dStal, dStalac);
+
+          // Clip solid rock in front of cutaway (above water floor) so cavern interior is clear
+          if (cutFront > 0.0 && p.y > -0.25) {
+            dRock = max(dRock, 0.85 - p.z);
+          }
+
+          float mat = 2.0;
+          if (dStal < dRock) {
+            dRock = dStal;
+            mat = 6.0;
+          } else if (p.y > hill - 0.22) {
+            mat = 3.0; // Topsoil & grass
+          }
+          return vec2(dRock * 0.6, mat);
+        }
+
+        // Stop 4: Deep Geologic Time (Strata Canyon -> Uplift -> Deep Gorge -> Delta)
+        if (uScene == 3) {
+          float epoch = uParamA; // 0.0 = ancient sea strata, 0.33 = uplift, 0.66 = canyon, 1.0 = canyon + delta
+          float uplift = smoothstep(0.15, 0.55, epoch) * 0.95;
+          float carve = smoothstep(0.45, 0.92, epoch) * 1.25;
+          float canyonWidth = mix(0.25, 0.52, smoothstep(0.45, 1.0, epoch));
+          float riverCurve = sin(p.z * 0.9) * 0.45;
+          float distCanyon = abs(p.x - riverCurve);
+          float gorge = smoothstep(canyonWidth + 0.55, canyonWidth * 0.35, distCanyon) * carve;
+          // Stepped canyon terraces
+          float rawH = uplift + fbm(p.xz * 0.9) * 0.32 - gorge;
+          float terraced = floor(rawH * 6.5) / 6.5 + fract(rawH * 6.5) * 0.04;
+          float h = mix(rawH, terraced, 0.55);
+          // Delta fan at +Z front
+          float deltaMask = smoothstep(0.6, 1.0, epoch) * smoothstep(0.3, 1.3, p.z);
+          float fan = exp(-distCanyon * 1.6) * 0.38 * deltaMask;
+          h = max(h, fan - 0.06);
+          // Glacial ice cap on upper plateau rim during deep-time erosion
+          float mat = 2.0;
+          if (epoch > 0.72 && p.x < -0.85 && p.z < -0.35 && h > 0.72) mat = 1.0;
+          return vec2((p.y - h) * 0.55, mat);
+        }
+
+        // Stop 5: Living Earth & Coasts (Submerged Reef Shelf + Coral Mounds + Green Shore)
+        float shoreSlope = smoothstep(-0.2, -1.6, p.z) * 0.95;
+        float reefRidge = exp(-pow(p.z - 0.45, 2.0) * 4.5) * 0.36;
+        float seabed = -0.35 + shoreSlope + reefRidge + fbm(p.xz * 1.5) * 0.11;
+        // Procedural branching coral mounds on the reef crest
+        vec2 cell = fract(p.xz * 2.2) - 0.5;
+        float coralZone = exp(-pow(p.z - 0.45, 2.0) * 5.0) * step(abs(p.x), 1.65);
+        float coralBump = max(0.0, 0.24 - length(cell) * 0.52) * coralZone * (0.65 + 0.35 * sin(p.x * 9.0 + p.z * 7.0));
+        float h = seabed + coralBump;
+        float mat = 4.0;
+        if (coralBump > 0.03) mat = 5.0;
+        else if (h > 0.22) mat = 3.0;
+        return vec2((p.y - h) * 0.58, mat);
+      }
+
+      vec3 calcNormal(vec3 p) {
+        vec2 e = vec2(0.008, 0.0);
+        return normalize(vec3(
+          mapScene(p + e.xyy).x - mapScene(p - e.xyy).x,
+          mapScene(p + e.yxy).x - mapScene(p - e.yxy).x,
+          mapScene(p + e.yyx).x - mapScene(p - e.yyx).x
+        ));
+      }
+
+      float calcShadow(vec3 ro, vec3 rd) {
+        float res = 1.0;
+        float t = 0.06;
+        for (int i = 0; i < 20; i++) {
+          float h = mapScene(ro + rd * t).x;
+          if (h < 0.004) return 0.18;
+          res = min(res, 6.0 * h / t);
+          t += clamp(h, 0.04, 0.24);
+          if (t > 4.5) break;
+        }
+        return clamp(res, 0.18, 1.0);
+      }
+
+      vec3 getSky(vec3 rd, vec3 sunDir) {
+        float sunAmt = max(dot(rd, sunDir), 0.0);
+        vec3 zenith = vec3(0.05, 0.11, 0.24);
+        vec3 horizon = vec3(0.32, 0.48, 0.68);
+        vec3 col = mix(horizon, zenith, pow(clamp(rd.y, 0.0, 1.0), 0.58));
+        // Warm golden atmospheric glow near sun
+        col += vec3(0.95, 0.68, 0.35) * pow(sunAmt, 9.0) * 0.42;
+        col += vec3(1.0, 0.92, 0.75) * smoothstep(0.996, 0.9995, sunAmt) * 1.4;
+        // Soft high clouds
+        if (rd.y > 0.03) {
+          vec2 cuv = rd.xz / (rd.y + 0.18) * 1.4 + vec2(uTime * 0.012, 0.0);
+          float cl = smoothstep(0.52, 0.82, fbm(cuv));
+          col = mix(col, vec3(0.86, 0.85, 0.84), cl * 0.36 * smoothstep(0.02, 0.25, rd.y));
+        }
+        return col;
+      }
+
+      float getWaterLevel(vec3 p) {
+        if (uScene < 0) return 0.02;
+        if (uScene == 0) return -9.0; // No lake in alpine crack
+        if (uScene == 1) {
+          float slope = mix(0.03, 0.52, uParamA);
+          return -p.z * slope - 0.12;
+        }
+        if (uScene == 2) return -0.18; // Underground aquifer pool
+        if (uScene == 3) {
+          if (uParamA < 0.2) return 0.28; // Ancient sea covering flat strata
+          return -0.02;
+        }
+        // Stop 5: ocean waves damped behind reef crest!
+        float behindReef = smoothstep(0.55, -0.35, p.z);
+        float reefHealth = 0.22 + 0.78 * (1.0 - uParamB);
+        float amp = mix(0.055, 0.012, behindReef * reefHealth);
+        return 0.08 + sin(p.z * 5.2 + uTime * 2.3) * amp + cos(p.x * 3.1 - uTime * 1.4) * amp * 0.4;
+      }
+
+      vec3 getMaterialColor(vec3 p, vec3 n, float matId) {
+        float grain = fbm(p.xz * 14.0 + p.y * 8.0);
+        if (matId < 0.5) {
+          // Speckled alpine granite
+          float speckle = hash21(floor(p.xz * 28.0 + p.y * 22.0));
+          vec3 gran = mix(vec3(0.32, 0.34, 0.38), vec3(0.55, 0.53, 0.50), grain);
+          gran = mix(gran, vec3(0.14, 0.15, 0.18), step(0.82, speckle) * 0.65);
+          return gran;
+        }
+        if (matId < 1.5) {
+          // Glacial ice / snow with subsurface cyan core
+          return mix(vec3(0.45, 0.78, 0.96), vec3(0.92, 0.96, 1.0), clamp(n.y * 0.8 + grain * 0.3, 0.0, 1.0));
+        }
+        if (matId < 2.5) {
+          // Sedimentary strata bands (Grand Canyon / Limestone)
+          float band = sin(p.y * 22.0 + fbm(p.xz * 2.5) * 2.5);
+          vec3 c1 = (uScene == 2) ? vec3(0.56, 0.52, 0.46) : vec3(0.68, 0.35, 0.22);
+          vec3 c2 = (uScene == 2) ? vec3(0.72, 0.67, 0.58) : vec3(0.84, 0.64, 0.42);
+          vec3 c3 = (uScene == 2) ? vec3(0.42, 0.39, 0.36) : vec3(0.42, 0.26, 0.24);
+          vec3 col = mix(c1, c2, smoothstep(-0.4, 0.5, band));
+          col = mix(col, c3, smoothstep(0.6, 1.0, abs(band)) * 0.5);
+          return col * (0.82 + 0.32 * grain);
+        }
+        if (matId < 3.5) {
+          // Living biosphere topsoil & green grass
+          return mix(vec3(0.18, 0.36, 0.18), vec3(0.32, 0.52, 0.24), grain);
+        }
+        if (matId < 4.5) {
+          // River sand / coastal sandbar with ripples
+          float rip = sin(p.x * 18.0 + p.z * 9.0) * 0.5 + 0.5;
+          return mix(vec3(0.62, 0.54, 0.40), vec3(0.80, 0.72, 0.56), rip * 0.4 + grain * 0.5);
+        }
+        if (matId < 5.5) {
+          // Living coral reef (warm coral, amber, jade)
+          float cPat = fbm(p.xz * 7.5);
+          vec3 coralA = vec3(0.88, 0.42, 0.36);
+          vec3 coralB = vec3(0.85, 0.66, 0.28);
+          vec3 coralC = vec3(0.28, 0.72, 0.56);
+          vec3 col = mix(coralA, coralB, smoothstep(0.25, 0.55, cPat));
+          col = mix(col, coralC, smoothstep(0.6, 0.85, cPat));
+          // Bleaching visual if uParamB > 0
+          return mix(col, vec3(0.88, 0.87, 0.84), uParamB * 0.65);
+        }
+        // Rust oxidation or golden cave calcite
+        vec3 rust = vec3(0.76, 0.34, 0.14);
+        vec3 calcite = vec3(0.86, 0.73, 0.48);
+        return mix(uScene == 2 ? calcite : rust, vec3(0.95, 0.84, 0.62), grain * 0.5);
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
+
+        vec3 fwd = normalize(uCamTarget - uCamPos);
+        vec3 right = normalize(cross(fwd, vec3(0.0, 1.0, 0.0)));
+        vec3 up = cross(right, fwd);
+        vec3 rd = normalize(fwd * 1.45 + right * uv.x + up * uv.y);
+
+        vec3 sunDir = normalize(vec3(0.65, 0.58, 0.48));
+        if (uScene == 2) sunDir = normalize(vec3(-0.35, 0.88, 0.25)); // Skylight shaft
+
+        vec3 skyCol = getSky(rd, sunDir);
+        vec3 col = skyCol;
+
+        // Raymarch terrain / geology
+        float t = 0.05;
+        float tmax = 12.0;
+        float hitMat = -1.0;
+        for (int i = 0; i < 68; i++) {
+          vec3 p = uCamPos + rd * t;
+          if (p.y > 3.2 && rd.y > 0.0) break;
+          vec2 res = mapScene(p);
+          if (res.x < 0.005) {
+            hitMat = res.y;
+            break;
+          }
+          t += clamp(res.x, 0.025, 0.22);
+          if (t > tmax) break;
+        }
+
+        // Check analytical water intersection along ray
+        float waterT = 1e5;
+        vec3 waterP = vec3(0.0);
+        for (int i = 0; i < 36; i++) {
+          float wt = 0.2 + float(i) * 0.24;
+          if (wt > t) break;
+          vec3 wp = uCamPos + rd * wt;
+          float wl = getWaterLevel(wp);
+          if (wp.y < wl) {
+            waterT = wt;
+            waterP = wp;
+            break;
+          }
+        }
+
+        if (hitMat >= 0.0) {
+          vec3 p = uCamPos + rd * t;
+          vec3 n = calcNormal(p);
+          vec3 albedo = getMaterialColor(p, n, hitMat);
+
+          float diff = max(dot(n, sunDir), 0.0);
+          float sh = calcShadow(p + n * 0.02, sunDir);
+          float skyAmb = 0.5 + 0.5 * n.y;
+
+          vec3 light = vec3(1.15, 1.02, 0.86) * diff * sh;
+          light += vec3(0.24, 0.34, 0.52) * skyAmb;
+          // Warm bounce light inside cavern
+          if (uScene == 2) {
+            light += vec3(0.26, 0.44, 0.52) * max(0.0, -n.y) * 0.6;
+          }
+
+          col = albedo * light;
+
+          // Underwater caustics & Beer-Lambert depth absorption if terrain is below water
+          if (waterT < t) {
+            float depth = max(0.0, t - waterT);
+            float caustic = pow(0.5 + 0.5 * sin(p.x * 11.0 + uTime * 2.2) * cos(p.z * 11.0 - uTime * 1.9), 3.0);
+            col += vec3(0.25, 0.55, 0.65) * caustic * exp(-depth * 1.1) * 0.45;
+
+            // Sediment plume opacity in fast river (Stop 2)
+            float silt = (uScene == 1) ? (0.18 + uParamA * 0.58) : 0.08;
+            vec3 waterTint = mix(vec3(0.08, 0.42, 0.52), vec3(0.45, 0.34, 0.22), silt);
+            float absorb = 1.0 - exp(-depth * (1.2 + silt * 2.4));
+            col = mix(col, waterTint, clamp(absorb, 0.15, 0.88));
+
+            // Water surface Fresnel reflection & foam
+            vec3 wn = normalize(vec3(
+              sin(waterP.x * 9.0 + uTime * 3.0) * 0.06,
+              1.0,
+              cos(waterP.z * 8.0 - uTime * 2.6) * 0.06
+            ));
+            float fresnel = pow(1.0 - max(dot(-rd, wn), 0.0), 4.0);
+            vec3 refl = getSky(reflect(rd, wn), sunDir);
+            col = mix(col, refl, fresnel * 0.72);
+
+            // Specular sun glitter
+            vec3 halfVec = normalize(sunDir - rd);
+            float spec = pow(max(dot(wn, halfVec), 0.0), 64.0);
+            col += vec3(1.0, 0.92, 0.75) * spec * 0.8;
+
+            // Whitewater rapids foam (Stop 2) or reef breaking crest (Stop 5)
+            if (uScene == 1 && uParamA > 0.3) {
+              float foam = smoothstep(0.52, 0.85, fbm(waterP.xz * 6.5 - vec2(0.0, uTime * (1.5 + uParamA * 3.0))));
+              col = mix(col, vec3(0.92, 0.95, 0.98), foam * uParamA * 0.78);
+            }
+            if (uScene == 4) {
+              float crest = exp(-pow(waterP.z - 0.45, 2.0) * 14.0);
+              float foam = smoothstep(0.4, 0.75, fbm(waterP.xz * 7.0 + vec2(0.0, uTime * 1.8))) * crest;
+              col = mix(col, vec3(0.94, 0.97, 0.99), foam * 0.85);
+            }
+          }
+
+          // Interactive 3D target glow pulse (Stop 3 hotspots / interactions)
+          if (uHighlightStrength > 0.01) {
+            float dH = length(p - uHighlightPos);
+            float ring = smoothstep(0.42, 0.0, dH) * (0.6 + 0.4 * sin(uTime * 6.0));
+            col += vec3(0.95, 0.72, 0.25) * ring * uHighlightStrength;
+          }
+
+          // Atmospheric distance mist
+          float fog = 1.0 - exp(-0.008 * t * t);
+          col = mix(col, skyCol * 0.85, clamp(fog, 0.0, 0.75));
+        }
+
+        // Subtle museum vignette & ACES-like tone curve
+        col = col / (col + vec3(0.85));
+        col = pow(max(col, 0.0), vec3(0.92));
+        float vig = smoothstep(1.15, 0.3, length(uv));
+        col *= mix(0.76, 1.0, vig);
+
+        fragColor = vec4(col, 1.0);
+      }
+    `;
+
+    let gl = null;
+    let glProg = null;
+    let glUniforms = {};
+    let fallback2D = false;
+
+    function compileShader(glCtx, type, src) {
+      const sh = glCtx.createShader(type);
+      glCtx.shaderSource(sh, src);
+      glCtx.compileShader(sh);
+      if (!glCtx.getShaderParameter(sh, glCtx.COMPILE_STATUS)) {
+        glCtx.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    }
+
+    function initWebGL2() {
+      const canvas = document.getElementById(`gl-canvas`);
+      if (!canvas) return;
+      try {
+        gl = canvas.getContext(`webgl2`, { antialias: false, powerPreference: `high-performance` });
+      } catch (e) {
+        gl = null;
+      }
+      if (!gl) {
+        fallback2D = true;
+        return;
+      }
+
+      const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
+      const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
+      if (!vs || !fs) {
+        fallback2D = true;
+        gl = null;
+        return;
+      }
+
+      glProg = gl.createProgram();
+      gl.attachShader(glProg, vs);
+      gl.attachShader(glProg, fs);
+      gl.linkProgram(glProg);
+      if (!gl.getProgramParameter(glProg, gl.LINK_STATUS)) {
+        fallback2D = true;
+        gl = null;
+        return;
+      }
+
+      const quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(glProg, `aPos`);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      glUniforms = {
+        uRes: gl.getUniformLocation(glProg, `uRes`),
+        uTime: gl.getUniformLocation(glProg, `uTime`),
+        uScene: gl.getUniformLocation(glProg, `uScene`),
+        uParamA: gl.getUniformLocation(glProg, `uParamA`),
+        uParamB: gl.getUniformLocation(glProg, `uParamB`),
+        uCamPos: gl.getUniformLocation(glProg, `uCamPos`),
+        uCamTarget: gl.getUniformLocation(glProg, `uCamTarget`),
+        uHighlightPos: gl.getUniformLocation(glProg, `uHighlightPos`),
+        uHighlightStrength: gl.getUniformLocation(glProg, `uHighlightStrength`)
+      };
+    }
+
+    function getCameraVectors(t) {
+      const autoYaw = state.dragging || state.reducedMotion ? 0 : Math.sin(t * 0.25) * 0.08;
+      const yaw = state.camYaw + autoYaw;
+      const pitch = Math.max(0.14, Math.min(1.15, state.camPitch));
+      const dist = state.camDist;
+      const target = [0.0, state.started && state.currentStop === 2 ? 0.35 : 0.25, 0.0];
+      const pos = [
+        target[0] + Math.sin(yaw) * Math.cos(pitch) * dist,
+        target[1] + Math.sin(pitch) * dist,
+        target[2] + Math.cos(yaw) * Math.cos(pitch) * dist
+      ];
+      return { pos, target };
+    }
+
+    function project3DTo2D(worldPos, camPos, camTarget, width, height) {
+      const fx = camTarget[0] - camPos[0];
+      const fy = camTarget[1] - camPos[1];
+      const fz = camTarget[2] - camPos[2];
+      const fLen = Math.hypot(fx, fy, fz) || 1;
+      const fwd = [fx / fLen, fy / fLen, fz / fLen];
+
+      // right = normalize(cross(fwd, [0,1,0]))
+      const rx = -fwd[2];
+      const ry = 0;
+      const rz = fwd[0];
+      const rLen = Math.hypot(rx, ry, rz) || 1;
+      const right = [rx / rLen, ry / rLen, rz / rLen];
+
+      // up = cross(right, fwd)
+      const up = [
+        right[1] * fwd[2] - right[2] * fwd[1],
+        right[2] * fwd[0] - right[0] * fwd[2],
+        right[0] * fwd[1] - right[1] * fwd[0]
+      ];
+
+      const dx = worldPos[0] - camPos[0];
+      const dy = worldPos[1] - camPos[1];
+      const dz = worldPos[2] - camPos[2];
+
+      const zCam = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+      if (zCam <= 0.1) return null;
+      const xCam = dx * right[0] + dy * right[1] + dz * right[2];
+      const yCam = dx * up[0] + dy * up[1] + dz * up[2];
+
+      const fovScale = 1.45;
+      const uvX = (xCam / zCam) * fovScale;
+      const uvY = (yCam / zCam) * fovScale;
+
+      return {
+        x: width * 0.5 + uvX * height,
+        y: height * 0.5 - uvY * height
+      };
+    }
+
+    // 3D scene particle sprites rendered cleanly in HUD canvas
+    const sceneParticles = [];
+    for (let i = 0; i < 64; i++) {
+      sceneParticles.push({
+        x: (Math.random() - 0.5) * 3.4,
+        y: Math.random() * 2.0,
+        z: (Math.random() - 0.5) * 3.4,
+        speed: 0.35 + Math.random() * 0.85,
+        size: 1.5 + Math.random() * 2.5
+      });
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawHUDAndParticles(t, camPos, camTarget) {
+      const hud = document.getElementById(`hud-canvas`);
+      if (!hud) return;
+      const rect = hud.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(rect.width * dpr));
+      const h = Math.max(1, Math.floor(rect.height * dpr));
+      if (hud.width !== w || hud.height !== h) {
+        hud.width = w;
+        hud.height = h;
+      }
+
+      const ctx = hud.getContext(`2d`);
+      if (!ctx) return;
+      ctx.clearRect(0, 0, w, h);
+
+      // Fallback sky/terrain if WebGL2 unavailable
+      if (fallback2D) {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, `#0d1b36`);
+        g.addColorStop(0.55, `#2b4b72`);
+        g.addColorStop(1, `#111b2e`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Layered ridge fallback silhouette
+        ctx.fillStyle = `#17243c`;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.62);
+        ctx.lineTo(w * 0.28, h * 0.44);
+        ctx.lineTo(w * 0.52, h * 0.58);
+        ctx.lineTo(w * 0.78, h * 0.38);
+        ctx.lineTo(w, h * 0.56);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      if (!state.started) return;
+      const stop = STOPS[state.currentStop];
+
+      // Ambient geological particles (snow, spray, cavern drips, canyon dust, O2 bubbles)
+      if (!state.reducedMotion) {
+        for (let i = 0; i < sceneParticles.length; i++) {
+          const p = sceneParticles[i];
+          if (state.currentStop === 4) {
+            p.y += 0.008 * p.speed;
+            if (p.y > 0.35) p.y = -0.35;
+          } else if (state.currentStop === 1) {
+            p.z += (0.01 + state.paramA * 0.03) * p.speed;
+            if (p.z > 1.7) p.z = -1.7;
+          } else {
+            p.y -= 0.011 * p.speed;
+            if (p.y < -0.2) p.y = 1.9;
+          }
+          const pt = project3DTo2D([p.x, p.y, p.z], camPos, camTarget, w, h);
+          if (!pt) continue;
+          ctx.fillStyle = state.currentStop === 4 ? `rgba(124, 196, 232, 0.72)`
+            : state.currentStop === 0 ? `rgba(242, 236, 225, 0.65)`
+            : state.currentStop === 2 ? `rgba(124, 196, 232, 0.75)`
+            : `rgba(223, 170, 91, 0.55)`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, p.size * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Draw crisp dark rounded museum callout labels anchored to 3D points
+      ctx.font = `600 ${Math.round(12 * dpr)}px ui-monospace, Menlo, Consolas, monospace`;
+      ctx.textBaseline = `middle`;
+      stop.labels3D.forEach((lbl, idx) => {
+        const pt = project3DTo2D(lbl.pos, camPos, camTarget, w, h);
+        if (!pt || pt.y < 85 * dpr || pt.y > h - 65 * dpr) return;
+
+        // Leader pin
+        ctx.fillStyle = `#dfaa5b`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 4 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+
+        const offsetX = idx % 2 === 0 ? -10 * dpr : 10 * dpr;
+        const offsetY = -22 * dpr;
+        const bx = pt.x + offsetX;
+        const by = pt.y + offsetY;
+
+        ctx.strokeStyle = `rgba(223, 170, 91, 0.75)`;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(pt.x, pt.y);
+        ctx.lineTo(bx, by);
+        ctx.stroke();
+
+        const textW = ctx.measureText(lbl.text).width;
+        const padX = 8 * dpr;
+        const boxW = textW + padX * 2;
+        const boxH = 24 * dpr;
+        const rx = Math.max(8 * dpr, Math.min(w - boxW - 8 * dpr, bx - boxW * 0.5));
+        const ry = by - boxH;
+
+        ctx.fillStyle = `rgba(10, 16, 29, 0.88)`;
+        ctx.strokeStyle = `rgba(56, 77, 115, 0.9)`;
+        ctx.lineWidth = 1 * dpr;
+        drawRoundedRect(ctx, rx, ry, boxW, boxH, 5 * dpr);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = `#f2ece1`;
+        ctx.fillText(lbl.text, rx + padX, ry + boxH * 0.5);
+      });
+
+      // Stop 3 Interactive Hotspot Rings
+      if (state.currentStop === 2 && state.phase === `task`) {
+        stop.hotspots.forEach((hs, idx) => {
+          const pt = project3DTo2D(hs.pos, camPos, camTarget, w, h);
+          if (!pt) return;
+          const found = Boolean(state.hotspotsFound[hs.id]);
+          const pulse = found ? 16 * dpr : (15 + Math.sin(t * 5 + idx) * 3.5) * dpr;
+          ctx.strokeStyle = found ? `#52d19c` : `#dfaa5b`;
+          ctx.lineWidth = 2.5 * dpr;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pulse, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = found ? `rgba(82, 209, 156, 0.25)` : `rgba(223, 170, 91, 0.22)`;
+          ctx.fill();
+        });
+      }
+    }
+
+    let mainLoopId = null;
+    function renderLoop(ms) {
+      const t = ms * 0.001;
+      const { pos, target } = getCameraVectors(t);
+
+      if (state.highlightTimer > 0) {
+        state.highlightTimer = Math.max(0, state.highlightTimer - 0.016);
+      }
+
+      if (gl && glProg) {
+        const canvas = document.getElementById(`gl-canvas`);
+        if (canvas) {
+          const rect = canvas.getBoundingClientRect();
+          // Adaptive internal resolution for crispness + solid Chromebook FPS
+          const scale = Math.min(window.devicePixelRatio || 1, 1.15);
+          const targetW = Math.max(320, Math.min(960, Math.floor(rect.width * scale)));
+          const targetH = Math.max(200, Math.min(640, Math.floor(rect.height * scale)));
+          if (canvas.width !== targetW || canvas.height !== targetH) {
+            canvas.width = targetW;
+            canvas.height = targetH;
+          }
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.useProgram(glProg);
+          gl.uniform2f(glUniforms.uRes, canvas.width, canvas.height);
+          gl.uniform1f(glUniforms.uTime, state.reducedMotion ? 1.0 : t);
+          gl.uniform1i(glUniforms.uScene, state.started ? state.currentStop : -1);
+          gl.uniform1f(glUniforms.uParamA, state.paramA);
+          gl.uniform1f(glUniforms.uParamB, state.paramB);
+          gl.uniform3f(glUniforms.uCamPos, pos[0], pos[1], pos[2]);
+          gl.uniform3f(glUniforms.uCamTarget, target[0], target[1], target[2]);
+          const hp = state.highlightPos || [0, 0, 0];
+          gl.uniform3f(glUniforms.uHighlightPos, hp[0], hp[1], hp[2]);
+          gl.uniform1f(glUniforms.uHighlightStrength, state.highlightTimer);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      }
+
+      drawHUDAndParticles(t, pos, target);
+      updateAndDrawConfetti();
+      mainLoopId = requestAnimationFrame(renderLoop);
+    }
+
+    /* =========================================================================
+       6. VIEWPORT POINTER INTERACTION (ORBIT + STOP 3 HOTSPOT TAP)
+       ========================================================================= */
+    function bindViewportEvents() {
+      const glCanvas = document.getElementById(`gl-canvas`);
+      if (!glCanvas) return;
+
+      glCanvas.addEventListener(`pointerdown`, (e) => {
+        state.dragging = true;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+        state.pointerDownX = e.clientX;
+        state.pointerDownY = e.clientY;
+        glCanvas.setPointerCapture(e.pointerId);
+      });
+
+      glCanvas.addEventListener(`pointermove`, (e) => {
+        if (!state.dragging) return;
+        const dx = e.clientX - state.lastPointerX;
+        const dy = e.clientY - state.lastPointerY;
+        state.lastPointerX = e.clientX;
+        state.lastPointerY = e.clientY;
+        state.camYaw -= dx * 0.008;
+        state.camPitch = Math.max(0.14, Math.min(1.12, state.camPitch + dy * 0.006));
+      });
+
+      glCanvas.addEventListener(`pointerup`, (e) => {
+        state.dragging = false;
+        const moved = Math.hypot(e.clientX - state.pointerDownX, e.clientY - state.pointerDownY);
+        if (moved < 8 && state.started && state.currentStop === 2 && state.phase === `task`) {
+          handleCanvasHotspotTap(e.clientX, e.clientY);
+        }
+      });
+
+      glCanvas.addEventListener(`wheel`, (e) => {
+        e.preventDefault();
+        state.camDist = Math.max(2.9, Math.min(5.8, state.camDist + e.deltaY * 0.003));
+      }, { passive: false });
+    }
+
+    function handleCanvasHotspotTap(clientX, clientY) {
+      const hud = document.getElementById(`hud-canvas`);
+      if (!hud) return;
+      const rect = hud.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const tapX = (clientX - rect.left) * dpr;
+      const tapY = (clientY - rect.top) * dpr;
+
+      const { pos, target } = getCameraVectors(performance.now() * 0.001);
+      const stop = STOPS[2];
+      for (const hs of stop.hotspots) {
+        const pt = project3DTo2D(hs.pos, pos, target, hud.width, hud.height);
+        if (!pt) continue;
+        if (Math.hypot(tapX - pt.x, tapY - pt.y) < 42 * dpr) {
+          discoverHotspot(hs.id);
+          return;
+        }
+      }
+    }
+
+    function resetCamera() {
+      const stopId = state.currentStop;
+      state.camYaw = stopId === 2 ? 0.12 : 0.42;
+      state.camPitch = stopId === 2 ? 0.34 : 0.44;
+      state.camDist = stopId === 2 ? 4.1 : 4.35;
+      playSound(`click`);
+    }
+
+    /* =========================================================================
+       7. GAME FLOW & UI RENDERING
+       ========================================================================= */
+    function startGame() {
+      state.started = true;
+      const title = document.getElementById(`title-screen`);
+      if (title) title.classList.remove(`active`);
+      playSound(`click`);
+      loadStop(0);
+    }
+
+    function goHome() {
+      resetAllProgress();
+      const fin = document.getElementById(`finish-screen`);
+      const title = document.getElementById(`title-screen`);
+      if (fin) fin.classList.remove(`active`);
+      if (title) title.classList.add(`active`);
+    }
+
+    function playAgain() {
+      resetAllProgress();
+      const fin = document.getElementById(`finish-screen`);
+      if (fin) fin.classList.remove(`active`);
+      state.started = true;
+      loadStop(0);
+    }
+
+    function resetAllProgress() {
+      state.started = false;
+      state.currentStop = 0;
+      state.phase = `read`;
+      state.stars = 0;
+      state.xp = 0;
+      state.stopStatus = STOPS.map(() => ({
+        readDone: false,
+        taskDone: false,
+        quizDone: false,
+        qIndex: 0,
+        qWrongAttempted: [false, false],
+        cardEarned: false
+      }));
+      state.sortSelected = null;
+      state.sortPlaced = {};
+      state.sliderStep = 1;
+      state.sliderVisited = { 1: true };
+      state.hotspotsFound = {};
+      state.seqOrder = [2, 0, 3, 1];
+      state.matchSelected = null;
+      state.matchPlaced = {};
+      updateHUD();
+    }
+
+    function jumpToStop(idx) {
+      if (idx < 0 || idx >= STOPS.length) return;
+      // Allow jumping to any unlocked/completed stop or current stop
+      const canAccess = idx === 0 || state.stopStatus[idx - 1].quizDone || state.stopStatus[idx].readDone || idx <= state.currentStop;
+      if (!canAccess) {
+        setTerraSpeech(`Finish the current stop first to unlock Stop ${idx + 1}!`, `think`);
+        playSound(`wrong`);
+        return;
+      }
+      playSound(`click`);
+      loadStop(idx);
+    }
+
+    function loadStop(idx) {
+      state.currentStop = idx;
+      const stop = STOPS[idx];
+      const st = state.stopStatus[idx];
+
+      // Configure default 3D camera & parameters per stop
+      state.camYaw = idx === 2 ? 0.12 : 0.42;
+      state.camPitch = idx === 2 ? 0.34 : 0.44;
+      state.camDist = idx === 2 ? 4.05 : 4.35;
+      state.paramB = 0.0;
+      if (idx === 0) state.paramA = 0.25;
+      else if (idx === 1) state.paramA = (state.sliderStep - 1) / 3;
+      else if (idx === 2) state.paramA = 0.4;
+      else if (idx === 3) state.paramA = st.taskDone ? 1.0 : 0.65;
+      else if (idx === 4) state.paramA = 0.5;
+
+      const numEl = document.getElementById(`scene-stop-num`);
+      const stdEl = document.getElementById(`scene-standard`);
+      const titleEl = document.getElementById(`scene-title`);
+      if (numEl) numEl.textContent = `STOP ${idx + 1} OF ${STOPS.length}`;
+      if (stdEl) stdEl.textContent = stop.standard;
+      if (titleEl) titleEl.textContent = stop.title;
+
+      state.phase = st.quizDone ? `quiz` : (st.taskDone ? `quiz` : `read`);
+      setTerraSpeech(`Tap any gold vocabulary word to hear it, then move to the 3D Lab!`, `neutral`);
+      updateTelemetry();
+      updateHUD();
+      renderPhase();
+    }
+
+    function setPhase(phase) {
+      const st = state.stopStatus[state.currentStop];
+      if (phase === `quiz` && !st.taskDone) {
+        setTerraSpeech(`Complete the 3D Lab Task first to unlock the questions!`, `think`);
+        playSound(`wrong`);
+        return;
+      }
+      state.phase = phase;
+      if (phase === `task`) {
+        state.stopStatus[state.currentStop].readDone = true;
+        setTerraSpeech(STOPS[state.currentStop].taskInstruction, `neutral`);
+      } else if (phase === `quiz`) {
+        setTerraSpeech(`Read carefully and check the math hint if needed!`, `neutral`);
+      }
+      playSound(`click`);
+      renderPhase();
+    }
+
+    function updateTelemetry() {
+      const el = document.getElementById(`telemetry-readout`);
+      if (!el) return;
+      const idx = state.currentStop;
+      if (idx === 0) {
+        el.innerHTML = `<span>Crack Width:</span> <strong>${Math.round(4 + state.paramA * 18)} mm &bull; Ice Expansion +9%</strong>`;
+      } else if (idx === 1) {
+        const info = STOPS[1].sliderSteps[state.sliderStep - 1];
+        el.innerHTML = `<span>Slope:</span> <strong>${info.label} &bull; ${info.speed} (${info.load})</strong>`;
+      } else if (idx === 2) {
+        const found = Object.keys(state.hotspotsFound).length;
+        el.innerHTML = `<span>Cavern Scan:</span> <strong>${found}/3 Karst Zones Discovered</strong>`;
+      } else if (idx === 3) {
+        const stage = state.paramA < 0.25 ? `Ancient Sea` : state.paramA < 0.55 ? `Plateau Uplift` : state.paramA < 0.85 ? `Canyon Carved` : `Delta & Canyon`;
+        el.innerHTML = `<span>Epoch View:</span> <strong>${stage} &bull; Drag to Orbit</strong>`;
+      } else {
+        const placed = Object.keys(state.matchPlaced).length;
+        el.innerHTML = `<span>Wave Energy:</span> <strong>85% Absorbed by Reef &bull; ${placed}/4 Spheres Linked</strong>`;
+      }
+    }
+
+    function getRankName(xp) {
+      if (xp >= 450) return `Master Earth Scientist`;
+      if (xp >= 320) return `Karst Specialist`;
+      if (xp >= 200) return `Canyon Cartographer`;
+      if (xp >= 90) return `Field Surveyor`;
+      return `Rookie Rock Hound`;
+    }
+
+    function updateHUD() {
+      const starsEl = document.getElementById(`hud-stars`);
+      const xpEl = document.getElementById(`hud-xp`);
+      const cardsEl = document.getElementById(`hud-cards`);
+      const rankEl = document.getElementById(`rank-pill`);
+      const earnedCards = state.stopStatus.filter((s) => s.cardEarned).length;
+
+      if (starsEl) starsEl.textContent = String(state.stars);
+      if (xpEl) xpEl.textContent = String(state.xp);
+      if (cardsEl) cardsEl.textContent = `${earnedCards}/5`;
+      if (rankEl) rankEl.textContent = getRankName(state.xp);
+
+      document.querySelectorAll(`.stop-dot`).forEach((btn, idx) => {
+        const st = state.stopStatus[idx];
+        const unlocked = idx === 0 || state.stopStatus[idx - 1].quizDone || st.readDone || idx <= state.currentStop;
+        btn.disabled = !unlocked;
+        if (st.quizDone) btn.setAttribute(`data-state`, `done`);
+        else if (idx === state.currentStop) btn.setAttribute(`data-state`, `active`);
+        else btn.removeAttribute(`data-state`);
+      });
+
+      const st = state.stopStatus[state.currentStop];
+      const tabRead = document.getElementById(`tab-read`);
+      const tabTask = document.getElementById(`tab-task`);
+      const tabQuiz = document.getElementById(`tab-quiz`);
+      if (tabRead) {
+        tabRead.setAttribute(`aria-selected`, String(state.phase === `read`));
+        tabRead.setAttribute(`data-done`, String(st.readDone));
+      }
+      if (tabTask) {
+        tabTask.setAttribute(`aria-selected`, String(state.phase === `task`));
+        tabTask.setAttribute(`data-done`, String(st.taskDone));
+      }
+      if (tabQuiz) {
+        tabQuiz.disabled = !st.taskDone;
+        tabQuiz.setAttribute(`aria-selected`, String(state.phase === `quiz`));
+        tabQuiz.setAttribute(`data-done`, String(st.quizDone));
+      }
+    }
+
+    function renderPhase() {
+      updateHUD();
+      const body = document.getElementById(`phase-body`);
+      if (!body) return;
+      const stop = STOPS[state.currentStop];
+      const st = state.stopStatus[state.currentStop];
+
+      if (state.phase === `read`) {
+        const formatted = stop.reading.replace(/\{([^}]+)\}/g, (_, word) => {
+          const key = word.toLowerCase();
+          return `<button type="button" class="vocab-btn" aria-expanded="false" onclick="showVocab('${key}', this)">${word}</button>`;
+        });
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Field Notes</span>
+            <button type="button" class="btn-read" onclick="readCurrentPassage()">&#128266; Read to me</button>
+          </div>
+          <p class="reading-prose">${formatted}</p>
+          <div class="vocab-drawer" id="vocab-drawer" aria-live="polite">
+            <div class="vocab-term" id="vocab-term"></div>
+            <p class="vocab-def" id="vocab-def"></p>
+          </div>
+          <div style="margin-top:auto;padding-top:8px;">
+            <button type="button" class="btn-primary" style="width:100%;" onclick="setPhase('task')">
+              Open 3D Lab Task &rarr;
+            </button>
+          </div>
+        `;
+      } else if (state.phase === `task`) {
+        renderTaskPhase(body, stop, st);
+      } else {
+        renderQuizPhase(body, stop, st);
+      }
+    }
+
+    function readCurrentPassage() {
+      const stop = STOPS[state.currentStop];
+      playSound(`click`);
+      speakText(stop.reading);
+    }
+
+    function showVocab(key, btn) {
+      const stop = STOPS[state.currentStop];
+      const entry = stop.vocab[key];
+      if (!entry) return;
+      playSound(`click`);
+      document.querySelectorAll(`.vocab-btn`).forEach((b) => b.setAttribute(`aria-expanded`, `false`));
+      if (btn) btn.setAttribute(`aria-expanded`, `true`);
+      const drawer = document.getElementById(`vocab-drawer`);
+      const term = document.getElementById(`vocab-term`);
+      const def = document.getElementById(`vocab-def`);
+      if (term) term.textContent = entry.term;
+      if (def) def.textContent = entry.def;
+      if (drawer) drawer.classList.add(`open`);
+      speakText(`${entry.term}. ${entry.def}`);
+    }
+
+    /* =========================================================================
+       8. FIVE DISTINCT HANDS-ON 3D LAB TASKS
+       ========================================================================= */
+    function renderTaskPhase(body, stop, st) {
+      if (stop.taskType === `sort`) {
+        const itemsHtml = stop.sortItems.map((it) => {
+          const placed = Boolean(state.sortPlaced[it.id]);
+          const sel = state.sortSelected === it.id;
+          return `
+            <button type="button" class="drag-item" draggable="${!placed}"
+              data-id="${it.id}" data-selected="${sel}" data-placed="${placed}"
+              ondragstart="onDragItem(event, '${it.id}')"
+              onclick="selectSortItem('${it.id}')"
+              ${placed ? `disabled` : ``}>
+              <span>${it.text}</span>
+              <span style="font-family:var(--font-label);font-size:0.75rem;color:var(--primary);">${placed ? `Sorted` : sel ? `Selected` : `Tap/Drag`}</span>
+            </button>`;
+        }).join(``);
+
+        const binsHtml = stop.bins.map((b) => {
+          const itemsInBin = stop.sortItems.filter((it) => state.sortPlaced[it.id] === b.id);
+          return `
+            <button type="button" class="drop-bin"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="onDropSort(event, '${b.id}', this)"
+              onclick="placeSortItem('${b.id}')">
+              <span class="bin-title">${b.label} (${itemsInBin.length}/2)</span>
+              <span class="bin-list">${itemsInBin.map((x) => `&bull; ${x.text}`).join(`<br>`) || `Tap or drop here`}</span>
+            </button>`;
+        }).join(``);
+
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Lab 1 &bull; Sort Clues</span>
+            <button type="button" class="btn-read" onclick="speakText(STOPS[0].taskInstruction)">&#128266; Read</button>
+          </div>
+          <p class="task-instructions">${stop.taskInstruction}</p>
+          <div class="card-pool">${itemsHtml}</div>
+          <div class="bins-grid">${binsHtml}</div>
+          ${st.taskDone ? `<button type="button" class="btn-primary" onclick="setPhase('quiz')">Unlock Questions &rarr;</button>` : ``}
+        `;
+      } else if (stop.taskType === `slider`) {
+        const info = stop.sliderSteps[state.sliderStep - 1];
+        const visitedCount = Object.keys(state.sliderVisited).length;
+        const chipsHtml = stop.sliderSteps.map((s) => `
+          <button type="button" class="step-chip"
+            data-active="${state.sliderStep === s.step}"
+            data-visited="${Boolean(state.sliderVisited[s.step])}"
+            onclick="setSliderStep(${s.step})">
+            <strong>Step ${s.step}</strong>
+            <span>${s.label.split(` `)[0]}</span>
+          </button>
+        `).join(``);
+
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Lab 2 &bull; 4-Step Slope</span>
+            <button type="button" class="btn-read" onclick="speakText(STOPS[1].taskInstruction)">&#128266; Read</button>
+          </div>
+          <p class="task-instructions">${stop.taskInstruction}</p>
+          <div class="slider-box">
+            <div class="slider-label-row">
+              <label for="slope-slider" style="font-family:var(--font-label);font-size:0.84rem;color:var(--primary);font-weight:700;">
+                ${info.label}
+              </label>
+              <span style="font-family:var(--font-label);font-size:0.8rem;color:var(--tertiary);">
+                Visited ${visitedCount}/4
+              </span>
+            </div>
+            <input type="range" id="slope-slider" class="slider-input" min="1" max="4" step="1"
+              value="${state.sliderStep}" oninput="setSliderStep(Number(this.value))">
+            <div class="step-markers">${chipsHtml}</div>
+            <div style="font-size:0.9rem;color:var(--on-surface-variant);">
+              Speed: <strong style="color:var(--on-surface);">${info.speed}</strong> &bull;
+              Moving: <strong style="color:var(--primary);">${info.load}</strong>
+            </div>
+          </div>
+          ${st.taskDone ? `<button type="button" class="btn-primary" onclick="setPhase('quiz')">Unlock Questions &rarr;</button>` : ``}
+        `;
+      } else if (stop.taskType === `hotspot`) {
+        const listHtml = stop.hotspots.map((hs) => {
+          const found = Boolean(state.hotspotsFound[hs.id]);
+          return `
+            <button type="button" class="hotspot-row" data-found="${found}" onclick="discoverHotspot('${hs.id}')">
+              <div>
+                <strong>${hs.name}</strong>
+                <div style="font-size:0.82rem;color:var(--on-surface-variant);">${found ? hs.desc : `Tap the glowing ring in 3D or tap here`}</div>
+              </div>
+              <span style="font-family:var(--font-label);font-size:0.78rem;color:${found ? `var(--positive)` : `var(--primary)`};">
+                ${found ? `Found` : `Inspect`}
+              </span>
+            </button>
+          `;
+        }).join(``);
+
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Lab 3 &bull; Tap 3D Cavern</span>
+            <button type="button" class="btn-read" onclick="speakText(STOPS[2].taskInstruction)">&#128266; Read</button>
+          </div>
+          <p class="task-instructions">${stop.taskInstruction}</p>
+          <div class="hotspot-list">${listHtml}</div>
+          ${st.taskDone ? `<button type="button" class="btn-primary" onclick="setPhase('quiz')">Unlock Questions &rarr;</button>` : ``}
+        `;
+      } else if (stop.taskType === `sequence`) {
+        const seqHtml = state.seqOrder.map((origIdx, posIdx) => {
+          const text = stop.correctSequence[origIdx];
+          return `
+            <div class="seq-card">
+              <span class="seq-num">${posIdx + 1}</span>
+              <span class="seq-text">${text}</span>
+              <div class="seq-arrows">
+                <button type="button" class="arrow-btn" aria-label="Move step ${posIdx + 1} up"
+                  onclick="moveSeq(${posIdx}, -1)" ${posIdx === 0 ? `disabled` : ``}>&#9650;</button>
+                <button type="button" class="arrow-btn" aria-label="Move step ${posIdx + 1} down"
+                  onclick="moveSeq(${posIdx}, 1)" ${posIdx === 3 ? `disabled` : ``}>&#9660;</button>
+              </div>
+            </div>
+          `;
+        }).join(``);
+
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Lab 4 &bull; Order Epochs</span>
+            <button type="button" class="btn-read" onclick="speakText(STOPS[3].taskInstruction)">&#128266; Read</button>
+          </div>
+          <p class="task-instructions">${stop.taskInstruction}</p>
+          <div class="sequence-list">${seqHtml}</div>
+          <div id="seq-feedback" class="feedback-banner"></div>
+          ${st.taskDone
+            ? `<button type="button" class="btn-primary" onclick="setPhase('quiz')">Unlock Questions &rarr;</button>`
+            : `<button type="button" class="btn-primary" onclick="verifySequence()">Verify Timeline</button>`}
+        `;
+      } else if (stop.taskType === `match`) {
+        const itemsHtml = stop.matchItems.map((it) => {
+          const placed = Boolean(state.matchPlaced[it.id]);
+          const sel = state.matchSelected === it.id;
+          return `
+            <button type="button" class="drag-item" draggable="${!placed}"
+              data-selected="${sel}" data-placed="${placed}"
+              ondragstart="onDragMatch(event, '${it.id}')"
+              onclick="selectMatchItem('${it.id}')"
+              ${placed ? `disabled` : ``}>
+              <span>${it.text}</span>
+              <span style="font-family:var(--font-label);font-size:0.75rem;color:var(--primary);">${placed ? `Linked` : sel ? `Selected` : `Tap/Drag`}</span>
+            </button>
+          `;
+        }).join(``);
+
+        const targetsHtml = stop.matchTargets.map((tg) => {
+          const matchedItem = stop.matchItems.find((it) => state.matchPlaced[it.id] === tg.id);
+          return `
+            <button type="button" class="drop-bin" data-filled="${Boolean(matchedItem)}"
+              ondragover="event.preventDefault();this.classList.add('drag-over')"
+              ondragleave="this.classList.remove('drag-over')"
+              ondrop="onDropMatch(event, '${tg.id}', this)"
+              onclick="placeMatchItem('${tg.id}')">
+              <span class="bin-title">${tg.label}</span>
+              <span class="bin-list">${matchedItem ? matchedItem.text : `Tap or drop match`}</span>
+            </button>
+          `;
+        }).join(``);
+
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Lab 5 &bull; Link Spheres</span>
+            <button type="button" class="btn-read" onclick="speakText(STOPS[4].taskInstruction)">&#128266; Read</button>
+          </div>
+          <p class="task-instructions">${stop.taskInstruction}</p>
+          <div class="card-pool">${itemsHtml}</div>
+          <div class="bins-grid">${targetsHtml}</div>
+          ${st.taskDone ? `<button type="button" class="btn-primary" onclick="setPhase('quiz')">Unlock Questions &rarr;</button>` : ``}
+        `;
+      }
+    }
+
+    // Stop 1 Sort Handlers
+    function onDragItem(e, id) {
+      e.dataTransfer.setData(`text/plain`, id);
+      state.sortSelected = id;
+    }
+    function selectSortItem(id) {
+      state.sortSelected = state.sortSelected === id ? null : id;
+      playSound(`click`);
+      renderPhase();
+    }
+    function onDropSort(e, binId, el) {
+      e.preventDefault();
+      if (el) el.classList.remove(`drag-over`);
+      const id = e.dataTransfer.getData(`text/plain`) || state.sortSelected;
+      if (id) applySortPlacement(id, binId);
+    }
+    function placeSortItem(binId) {
+      if (!state.sortSelected) {
+        setTerraSpeech(`Tap a clue card above first, then tap this bin!`, `think`);
+        return;
+      }
+      applySortPlacement(state.sortSelected, binId);
+    }
+    function applySortPlacement(itemId, binId) {
+      const stop = STOPS[0];
+      const item = stop.sortItems.find((x) => x.id === itemId);
+      if (!item) return;
+      if (item.bin === binId) {
+        state.sortPlaced[itemId] = binId;
+        state.sortSelected = null;
+        if (item.effect === `frost` || item.effect === `shatter`) {
+          state.paramA = 1.0;
+          state.paramB = 0.0;
+          triggerShake();
+          playSound(`rumble`);
+        } else {
+          state.paramB = 1.0;
+          playSound(`correct`);
+        }
+        state.highlightPos = item.bin === `phys` ? [0, 0.85, 0.1] : [1.1, 0.55, -0.2];
+        state.highlightTimer = 1.4;
+        setTerraSpeech(`Nice! "${item.text}" is ${item.bin === `phys` ? `Physical` : `Chemical`} weathering.`, `happy`);
+        if (Object.keys(state.sortPlaced).length === stop.sortItems.length) {
+          completeTask(0);
+        }
+        updateTelemetry();
+        renderPhase();
+      } else {
+        playSound(`wrong`);
+        setTerraSpeech(`Check carefully: does "${item.text}" change the rock's minerals, or only break its shape?`, `think`);
+      }
+    }
+
+    // Stop 2 Slider Handler
+    function setSliderStep(step) {
+      state.sliderStep = step;
+      state.sliderVisited[step] = true;
+      state.paramA = (step - 1) / 3;
+      if (step === 4) {
+        triggerShake();
+        playSound(`rumble`);
+      } else {
+        playSound(`click`);
+      }
+      const visitedAll = Object.keys(state.sliderVisited).length === 4;
+      if (visitedAll && step === 4 && !state.stopStatus[1].taskDone) {
+        completeTask(1);
+        setTerraSpeech(`Awesome! You tested all 4 slopes and triggered full canyon erosion!`, `happy`);
+      } else if (visitedAll && step !== 4) {
+        setTerraSpeech(`Great! Now set the slider to Step 4 (30° Steep Gorge) to unlock questions.`, `think`);
+      } else {
+        setTerraSpeech(`Try all 4 slopes (${Object.keys(state.sliderVisited).length}/4 tested) to compare water power!`, `neutral`);
+      }
+      updateTelemetry();
+      renderPhase();
+    }
+
+    // Stop 3 Hotspot Handler
+    function discoverHotspot(id) {
+      const stop = STOPS[2];
+      const hs = stop.hotspots.find((h) => h.id === id);
+      if (!hs) return;
+      state.hotspotsFound[id] = true;
+      state.highlightPos = hs.pos;
+      state.highlightTimer = 1.8;
+      playSound(`correct`);
+      setTerraSpeech(`Found ${hs.name}: ${hs.desc}`, `happy`);
+      if (Object.keys(state.hotspotsFound).length === stop.hotspots.length) {
+        completeTask(2);
+      }
+      updateTelemetry();
+      renderPhase();
+    }
+
+    // Stop 4 Sequence Handlers
+    function moveSeq(posIdx, dir) {
+      const targetIdx = posIdx + dir;
+      if (targetIdx < 0 || targetIdx >= 4) return;
+      const tmp = state.seqOrder[posIdx];
+      state.seqOrder[posIdx] = state.seqOrder[targetIdx];
+      state.seqOrder[targetIdx] = tmp;
+      // Preview geologic epoch in 3D as they order
+      state.paramA = (posIdx + 1) / 4;
+      playSound(`click`);
+      updateTelemetry();
+      renderPhase();
+    }
+    function verifySequence() {
+      const ok = state.seqOrder.every((val, idx) => val === idx);
+      const fb = document.getElementById(`seq-feedback`);
+      if (ok) {
+        state.paramA = 1.0;
+        triggerShake();
+        playSound(`rumble`);
+        completeTask(3);
+        setTerraSpeech(`Spot on! From ancient sea strata to uplift, canyon carving, and delta building!`, `happy`);
+        updateTelemetry();
+        renderPhase();
+      } else {
+        playSound(`wrong`);
+        if (fb) {
+          fb.className = `feedback-banner visible hint`;
+          fb.textContent = `Not quite in order yet! Hint: Rock layers form under ancient seas first, then uplift, then the river carves the canyon, and the delta forms last.`;
+        }
+        setTerraSpeech(`Check the oldest step first: ancient seas must lay down rock layers before a river can carve them!`, `think`);
+      }
+    }
+
+    // Stop 5 Sphere Match Handlers
+    function onDragMatch(e, id) {
+      e.dataTransfer.setData(`text/plain`, id);
+      state.matchSelected = id;
+    }
+    function selectMatchItem(id) {
+      state.matchSelected = state.matchSelected === id ? null : id;
+      playSound(`click`);
+      renderPhase();
+    }
+    function onDropMatch(e, targetId, el) {
+      e.preventDefault();
+      if (el) el.classList.remove(`drag-over`);
+      const id = e.dataTransfer.getData(`text/plain`) || state.matchSelected;
+      if (id) applyMatchPlacement(id, targetId);
+    }
+    function placeMatchItem(targetId) {
+      if (!state.matchSelected) {
+        setTerraSpeech(`Tap a process above first, then tap its matching Earth sphere pair!`, `think`);
+        return;
+      }
+      applyMatchPlacement(state.matchSelected, targetId);
+    }
+    function applyMatchPlacement(itemId, targetId) {
+      const stop = STOPS[4];
+      const item = stop.matchItems.find((x) => x.id === itemId);
+      if (!item) return;
+      if (item.target === targetId) {
+        state.matchPlaced[itemId] = targetId;
+        state.matchSelected = null;
+        state.paramB = 0.0; // Healthy glowing reef
+        state.highlightPos = [0.15, 0.15, 0.35];
+        state.highlightTimer = 1.4;
+        playSound(`correct`);
+        setTerraSpeech(`Great connection! ${item.text} links those spheres.`, `happy`);
+        if (Object.keys(state.matchPlaced).length === stop.matchItems.length) {
+          completeTask(4);
+        }
+        updateTelemetry();
+        renderPhase();
+      } else {
+        playSound(`wrong`);
+        setTerraSpeech(`Think about which two spheres are interacting: air (atmosphere), water (hydrosphere), rock (geosphere), or life (biosphere).`, `think`);
+      }
+    }
+
+    function completeTask(stopIdx) {
+      const st = state.stopStatus[stopIdx];
+      if (!st.taskDone) {
+        st.taskDone = true;
+        state.xp += 35;
+        launchConfetti(28);
+        updateHUD();
+      }
+    }
+
+    /* =========================================================================
+       9. QUESTIONS PHASE (2 QUESTIONS PER STOP, 1 WITH MATH)
+       ========================================================================= */
+    function renderQuizPhase(body, stop, st) {
+      if (st.quizDone) {
+        const isLast = state.currentStop === STOPS.length - 1;
+        body.innerHTML = `
+          <div class="section-header-row">
+            <span class="section-label">Stop ${state.currentStop + 1} Complete!</span>
+          </div>
+          <div class="collect-card" style="border-color:var(--primary);padding:1rem;">
+            <span class="rarity-tag rarity-${stop.card.rarity}">${stop.card.rarity} Specimen Card Unlocked</span>
+            <strong style="font-size:1.15rem;color:var(--on-surface);">${stop.card.name}</strong>
+            <p style="margin:4px 0 0 0;font-size:0.95rem;color:var(--on-surface-variant);">${stop.card.note}</p>
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:auto;" onclick="${isLast ? `showFinishScreen()` : `loadStop(${state.currentStop + 1})`}">
+            ${isLast ? `Finish Expedition &rarr;` : `Continue to Stop ${state.currentStop + 2} &rarr;`}
+          </button>
+        `;
+        return;
+      }
+
+      const qIdx = st.qIndex;
+      const q = stop.questions[qIdx];
+      const letters = [`A`, `B`, `C`];
+      const mathHtml = q.math ? `
+        <div class="math-box">
+          <div><span class="formula">Formula:</span> ${q.math.formula}</div>
+          <div><span class="formula">Given:</span> ${q.math.given}</div>
+          <div style="color:var(--tertiary);">Hint: ${q.math.hint}</div>
+        </div>
+      ` : ``;
+
+      const choicesHtml = q.choices.map((c, idx) => `
+        <button type="button" class="choice-btn" id="choice-${idx}" onclick="answerQuestion(${idx})">
+          <span class="choice-letter">${letters[idx]}</span>
+          <span>${c}</span>
+        </button>
+      `).join(``);
+
+      body.innerHTML = `
+        <div class="section-header-row">
+          <span class="section-label">Question ${qIdx + 1} of 2</span>
+          <button type="button" class="btn-read" onclick="readQuestion(${qIdx})">&#128266; Read</button>
+        </div>
+        <p class="question-text">${q.prompt}</p>
+        ${mathHtml}
+        <div class="choices-col">${choicesHtml}</div>
+        <div class="feedback-banner" id="quiz-feedback" aria-live="polite"></div>
+        <div id="quiz-next-wrap" style="margin-top:auto;"></div>
+      `;
+    }
+
+    function readQuestion(qIdx) {
+      const q = STOPS[state.currentStop].questions[qIdx];
+      if (!q) return;
+      playSound(`click`);
+      const full = `${q.prompt} ${q.choices.map((c, i) => `Option ${i + 1}: ${c}`).join(`. `)}`;
+      speakText(full);
+    }
+
+    function answerQuestion(choiceIdx) {
+      const st = state.stopStatus[state.currentStop];
+      const qIdx = st.qIndex;
+      const q = STOPS[state.currentStop].questions[qIdx];
+      const fb = document.getElementById(`quiz-feedback`);
+      const btn = document.getElementById(`choice-${choiceIdx}`);
+
+      if (choiceIdx === q.correct) {
+        if (btn) btn.classList.add(`is-correct`);
+        document.querySelectorAll(`.choice-btn`).forEach((b) => { b.disabled = true; });
+        const firstTry = !st.qWrongAttempted[qIdx];
+        if (firstTry) state.stars += 1;
+        state.xp += firstTry ? 40 : 25;
+
+        if (fb) {
+          fb.className = `feedback-banner visible ok`;
+          fb.innerHTML = `<strong>Correct!</strong> ${q.explain}`;
+        }
+        playSound(`correct`);
+        setTerraSpeech(firstTry ? `First-try star! ${q.explain}` : `You got it! ${q.explain}`, `happy`);
+
+        const wrap = document.getElementById(`quiz-next-wrap`);
+        if (wrap) {
+          if (qIdx === 0) {
+            wrap.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="nextQuestion()">Next Question &rarr;</button>`;
+          } else {
+            st.cardEarned = true;
+            st.quizDone = true;
+            launchConfetti(42);
+            playSound(`fanfare`);
+            wrap.innerHTML = `<button type="button" class="btn-primary" style="width:100%;" onclick="renderPhase()">Claim Specimen Card &rarr;</button>`;
+          }
+        }
+        updateHUD();
+      } else {
+        st.qWrongAttempted[qIdx] = true;
+        if (btn) btn.classList.add(`is-wrong`);
+        if (fb) {
+          fb.className = `feedback-banner visible hint`;
+          fb.innerHTML = `<strong>Good try!</strong> Hint: ${q.hint} Try another choice.`;
+        }
+        playSound(`wrong`);
+        setTerraSpeech(`No worries—check this hint: ${q.hint}`, `think`);
+      }
+    }
+
+    function nextQuestion() {
+      const st = state.stopStatus[state.currentStop];
+      st.qIndex = 1;
+      playSound(`click`);
+      renderPhase();
+    }
+
+    /* =========================================================================
+       10. COLLECTIBLE CARDS & FINISH SCREEN
+       ========================================================================= */
+    function renderCardsInto(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = STOPS.map((s, idx) => {
+        const earned = state.stopStatus[idx].cardEarned;
+        return `
+          <div class="collect-card ${earned ? `` : `locked`}">
+            <span class="rarity-tag rarity-${s.card.rarity}">${s.card.rarity}</span>
+            <strong style="font-size:0.98rem;color:var(--on-surface);">${earned ? s.card.name : `Stop ${idx + 1} Locked`}</strong>
+            <span style="font-size:0.82rem;color:var(--on-surface-variant);">${earned ? s.card.note : `Complete Stop ${idx + 1} to unlock.`}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function openDeckModal() {
+      renderCardsInto(`modal-cards-grid`);
+      const modal = document.getElementById(`deck-screen`);
+      if (modal) modal.classList.add(`active`);
+      playSound(`click`);
+    }
+
+    function closeDeckModal() {
+      const modal = document.getElementById(`deck-screen`);
+      if (modal) modal.classList.remove(`active`);
+      playSound(`click`);
+    }
+
+    function showFinishScreen() {
+      renderCardsInto(`finish-cards-grid`);
+      const badgeEl = document.getElementById(`final-badge-name`);
+      const lineEl = document.getElementById(`final-stats-line`);
+      if (badgeEl) badgeEl.textContent = getRankName(state.xp);
+      if (lineEl) lineEl.textContent = `You earned ${state.stars}/10 First-Try Stars and ${state.xp} XP across all 5 Earth Science stops!`;
+
+      const fin = document.getElementById(`finish-screen`);
+      if (fin) fin.classList.add(`active`);
+      launchConfetti(85);
+      playSound(`fanfare`);
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    window.addEventListener(`DOMContentLoaded`, () => {
+      initWebGL2();
+      bindViewportEvents();
+      updateHUD();
+      if (mainLoopId) cancelAnimationFrame(mainLoopId);
+      mainLoopId = requestAnimationFrame(renderLoop);
+    });
+  </script>
+</body>
+</html>
